@@ -1,0 +1,1000 @@
+import type { MiscMessageGenerationOptions, ReplyButton, SocketStatus, UserFacingSocketConfig, WAMediaUpload, WAMessage } from '../Types/index.js';
+declare const makeWASocket: (config: UserFacingSocketConfig) => {
+    sendText: (jid: string, text: string, options?: MiscMessageGenerationOptions) => Promise<WAMessage | undefined>;
+    sendImage: (jid: string, image: WAMediaUpload, caption?: string, options?: MiscMessageGenerationOptions) => Promise<WAMessage | undefined>;
+    sendButton: (jid: string, text: string, buttons: ReplyButton[], options?: MiscMessageGenerationOptions & {
+        footer?: string;
+    }) => Promise<WAMessage | undefined>;
+    fetchChannelMetadata: (channel: string) => Promise<import("../index.js").NewsletterMetadata | null>;
+    communityMetadata: (jid: string) => Promise<import("../index.js").GroupMetadata>;
+    communityCreate: (subject: string, body: string) => Promise<import("../index.js").GroupMetadata | null>;
+    communityCreateGroup: (subject: string, participants: string[], parentCommunityJid: string) => Promise<import("../index.js").GroupMetadata | null>;
+    communityLeave: (id: string) => Promise<void>;
+    communityUpdateSubject: (jid: string, subject: string) => Promise<void>;
+    communityLinkGroup: (groupJid: string, parentCommunityJid: string) => Promise<void>;
+    communityUnlinkGroup: (groupJid: string, parentCommunityJid: string) => Promise<void>;
+    communityFetchLinkedGroups: (jid: string) => Promise<{
+        communityJid: string;
+        isCommunity: boolean;
+        linkedGroups: {
+            id: string | undefined;
+            subject: string;
+            creation: number | undefined;
+            owner: string | undefined;
+            size: number | undefined;
+        }[];
+    }>;
+    communityRequestParticipantsList: (jid: string) => Promise<{
+        [key: string]: string;
+    }[]>;
+    communityRequestParticipantsUpdate: (jid: string, participants: string[], action: "approve" | "reject") => Promise<{
+        status: string;
+        jid: string | undefined;
+    }[]>;
+    communityParticipantsUpdate: (jid: string, participants: string[], action: import("../index.js").ParticipantAction) => Promise<{
+        status: string;
+        jid: string | undefined;
+        content: import("../index.js").BinaryNode;
+    }[]>;
+    communityUpdateDescription: (jid: string, description?: string) => Promise<void>;
+    communityInviteCode: (jid: string) => Promise<string | undefined>;
+    communityRevokeInvite: (jid: string) => Promise<string | undefined>;
+    communityAcceptInvite: (code: string) => Promise<string | undefined>;
+    communityRevokeInviteV4: (communityJid: string, invitedJid: string) => Promise<boolean>;
+    communityAcceptInviteV4: (key: string | import("../index.js").WAMessageKey, inviteMessage: import("protococktail").proto.Message.IGroupInviteMessage) => Promise<any>;
+    communityGetInviteInfo: (code: string) => Promise<import("../index.js").GroupMetadata>;
+    communityToggleEphemeral: (jid: string, ephemeralExpiration: number) => Promise<void>;
+    communitySettingUpdate: (jid: string, setting: "announcement" | "not_announcement" | "locked" | "unlocked") => Promise<void>;
+    communityMemberAddMode: (jid: string, mode: "admin_add" | "all_member_add") => Promise<void>;
+    communityJoinApprovalMode: (jid: string, mode: "on" | "off") => Promise<void>;
+    communityFetchAllParticipating: () => Promise<{
+        [_: string]: import("../index.js").GroupMetadata;
+    }>;
+    logger: import("../Utils/logger.js").ILogger;
+    getOrderDetails: (orderId: string, tokenBase64: string) => Promise<import("../index.js").OrderDetails>;
+    getCatalog: ({ jid, limit, cursor }: import("../index.js").GetCatalogOptions) => Promise<{
+        products: import("../index.js").Product[];
+        nextPageCursor: string | undefined;
+    }>;
+    getCollections: (jid?: string, limit?: number) => Promise<{
+        collections: import("../index.js").CatalogCollection[];
+    }>;
+    productCreate: (create: import("../index.js").ProductCreate) => Promise<import("../index.js").Product>;
+    productDelete: (productIds: string[]) => Promise<{
+        deleted: number;
+    }>;
+    productUpdate: (productId: string, update: import("../index.js").ProductUpdate) => Promise<import("../index.js").Product>;
+    updateBussinesProfile: (args: import("../Types/Bussines.js").UpdateBussinesProfileProps) => Promise<any>;
+    updateCoverPhoto: (photo: WAMediaUpload) => Promise<number>;
+    removeCoverPhoto: (id: string) => Promise<any>;
+    sendMessageAck: (node: import("../index.js").BinaryNode, errorCode?: number) => Promise<void>;
+    sendRetryRequest: (node: import("../index.js").BinaryNode, forceIncludeKeys?: boolean, statusSessionMode?: 0 | 2 | 1 | 3 | undefined, decodedStatusKind?: WAMessage["statusKind"]) => Promise<void>;
+    rejectCall: (callId: string, callFrom: string) => Promise<void>;
+    setCallStanzaHandler: (handler: import("../index.js").CallStanzaHandler | undefined) => void;
+    fetchMessageHistory: (count: number, oldestMsgKey: import("../index.js").WAMessageKey, oldestMsgTimestamp: number | import("long").default) => Promise<string>;
+    requestPlaceholderResend: (messageKey: import("../index.js").WAMessageKey, msgData?: Partial<WAMessage>) => Promise<string | undefined>;
+    importGroupHistoryBundle: (message: WAMessage) => Promise<WAMessage[]>;
+    messageRetryManager: import("../index.js").MessageRetryManager | null;
+    userDevicesCache: import("../index.js").PossiblyExtendedCacheStore | import("@cacheable/node-cache").NodeCache<import("../index.js").FullJid[]>;
+    devicesMutex: {
+        mutex<T>(code: () => Promise<T> | T): Promise<T>;
+    };
+    scheduledMessageCache: import("../index.js").CacheStore;
+    unscheduleMessage: (jid: string, key: import("../index.js").WAMessageKey) => Promise<void>;
+    issuePrivacyTokens: (jids: string[], timestamp?: number) => Promise<any>;
+    assertSessions: (jids: string[], force?: boolean) => Promise<boolean>;
+    relayMessage: (jid: string, message: import("protococktail").proto.IMessage, options: import("../index.js").MessageRelayOptions) => Promise<string>;
+    sendGroupHistory: (groupJid: string, receivers: string[], messages: WAMessage[], options?: import("../index.js").SendGroupHistoryOptions) => Promise<import("../index.js").SendGroupHistoryResult>;
+    resetGroupSenderKeyMemory: (jid: string) => Promise<void>;
+    forgetGroupSenderKey: (groupJid: string, deviceJid: string) => Promise<void>;
+    sendReceipt: (jid: string, participant: string | undefined, messageIds: string[], type: import("../index.js").MessageReceiptType, receiptClass?: "status") => Promise<void>;
+    sendReceipts: (keys: import("../index.js").WAMessageKey[], type: import("../index.js").MessageReceiptType) => Promise<void>;
+    readMessages: (keys: import("../index.js").WAMessageKey[]) => Promise<void>;
+    refreshMediaConn: (forceGet?: boolean) => Promise<import("../index.js").MediaConnInfo>;
+    getMediaHost: () => string;
+    getMediaUrl: (directPath: string) => string;
+    downloadMediaMessage: <Type extends "buffer" | "stream">(message: WAMessage, type: Type, options: import("../index.js").MediaDownloadOptions, ctx?: {
+        reuploadRequest: (msg: WAMessage) => Promise<WAMessage>;
+        logger: import("../Utils/logger.js").ILogger;
+    } | undefined) => Promise<Type extends "buffer" ? Buffer<ArrayBufferLike> : import("stream").Transform>;
+    downloadContentFromMessage: ({ mediaKey, directPath, url }: import("../index.js").DownloadableMessage, type: import("../index.js").MediaType, opts?: import("../index.js").MediaDownloadOptions) => Promise<import("stream").Transform>;
+    waUploadToServer: import("../index.js").WAMediaUploadFunction;
+    fetchPrivacySettings: (force?: boolean) => Promise<{
+        [_: string]: string;
+    }>;
+    sendPeerDataOperationMessage: (pdoMessage: import("protococktail").proto.Message.IPeerDataOperationRequestMessage) => Promise<string>;
+    createParticipantNodes: (recipientJids: string[], message: import("protococktail").proto.IMessage, extraAttrs?: import("../index.js").BinaryNode["attrs"], dsmMessage?: import("protococktail").proto.IMessage, optional?: boolean, patchInteractive?: boolean) => Promise<{
+        nodes: import("../index.js").BinaryNode[];
+        shouldIncludeDeviceIdentity: boolean;
+        failures?: undefined;
+    } | {
+        nodes: import("../index.js").BinaryNode[];
+        shouldIncludeDeviceIdentity: boolean;
+        failures: {
+            jid: string;
+            cause: unknown;
+        }[];
+    }>;
+    getUSyncDevices: (jids: string[], useCache: boolean, ignoreZeroDevices: boolean) => Promise<(import("../index.js").JidWithDevice & {
+        jid: string;
+    })[]>;
+    updateMemberLabel: (jid: string, memberLabel: string) => Promise<string>;
+    updateMediaMessage: (message: WAMessage) => Promise<WAMessage>;
+    sendMessage: (jid: string, content: import("../index.js").AnyMessageContent, options?: MiscMessageGenerationOptions) => Promise<WAMessage | undefined>;
+    newsletterCreate: (name: string, description?: string) => Promise<import("../index.js").NewsletterMetadata>;
+    newsletterUpdate: (jid: string, updates: import("../index.js").NewsletterUpdate) => Promise<unknown>;
+    newsletterSubscribers: (jid: string) => Promise<{
+        subscribers: number;
+    }>;
+    newsletterMetadata: (type: "invite" | "jid", key: string) => Promise<import("../index.js").NewsletterMetadata | null>;
+    newsletterFollow: (jid: string) => Promise<unknown>;
+    newsletterUnfollow: (jid: string) => Promise<unknown>;
+    newsletterMute: (jid: string) => Promise<unknown>;
+    newsletterUnmute: (jid: string) => Promise<unknown>;
+    newsletterUpdateName: (jid: string, name: string) => Promise<unknown>;
+    newsletterUpdateDescription: (jid: string, description: string) => Promise<unknown>;
+    newsletterUpdatePicture: (jid: string, content: WAMediaUpload) => Promise<unknown>;
+    newsletterRemovePicture: (jid: string) => Promise<unknown>;
+    newsletterReactMessage: (jid: string, serverId: string, reaction?: string) => Promise<void>;
+    newsletterFetchMessages: (jid: string, count: number, since: number, after: number) => Promise<any>;
+    subscribeNewsletterUpdates: (jid: string) => Promise<{
+        duration: string;
+    } | null>;
+    newsletterAdminCount: (jid: string) => Promise<number>;
+    newsletterChangeOwner: (jid: string, newOwnerJid: string) => Promise<void>;
+    newsletterDemote: (jid: string, userJid: string) => Promise<void>;
+    newsletterDelete: (jid: string) => Promise<void>;
+    groupMetadata: (jid: string) => Promise<import("../index.js").GroupMetadata>;
+    groupCreate: (subject: string, participants: string[], options?: import("../index.js").GroupCreateOptions) => Promise<import("../index.js").GroupMetadata>;
+    groupLeave: (id: string) => Promise<void>;
+    groupUpdateSubject: (jid: string, subject: string) => Promise<void>;
+    groupRequestParticipantsList: (jid: string) => Promise<{
+        [key: string]: string;
+    }[]>;
+    groupRequestParticipantsUpdate: (jid: string, participants: string[], action: "approve" | "reject") => Promise<{
+        status: string;
+        jid: string | undefined;
+    }[]>;
+    groupParticipantsUpdate: (jid: string, participants: string[], action: import("../index.js").ParticipantAction) => Promise<{
+        content: import("../index.js").BinaryNode;
+        phoneNumber?: string | undefined;
+        status: string;
+        jid: string | undefined;
+    }[]>;
+    groupUpdateDescription: (jid: string, description?: string) => Promise<void>;
+    groupInviteCode: (jid: string) => Promise<string | undefined>;
+    groupRevokeInvite: (jid: string) => Promise<string | undefined>;
+    groupAcceptInvite: (code: string) => Promise<string | undefined>;
+    groupRevokeInviteV4: (groupJid: string, invitedJid: string) => Promise<boolean>;
+    groupAcceptInviteV4: (key: string | import("../index.js").WAMessageKey, inviteMessage: import("protococktail").proto.Message.IGroupInviteMessage) => Promise<any>;
+    groupGetInviteInfo: (code: string) => Promise<import("../index.js").GroupMetadata>;
+    groupToggleEphemeral: (jid: string, ephemeralExpiration: number) => Promise<void>;
+    groupSettingUpdate: (jid: string, setting: "announcement" | "not_announcement" | "locked" | "unlocked") => Promise<void>;
+    groupMemberAddMode: (jid: string, mode: "admin_add" | "all_member_add") => Promise<void>;
+    groupAllowAdminReports: (jid: string, allow: boolean) => Promise<void>;
+    groupFetchAdminReports: (jid: string) => Promise<import("../index.js").GroupAdminReport[]>;
+    groupReportMessageToAdmins: (jid: string, messageId: string) => Promise<void>;
+    groupMemberShareHistoryMode: (jid: string, mode: "admin_share" | "all_member_share") => Promise<void>;
+    groupJoinApprovalMode: (jid: string, mode: "on" | "off") => Promise<void>;
+    groupFetchAllParticipating: () => Promise<{
+        [_: string]: import("../index.js").GroupMetadata;
+    }>;
+    serverProps: {
+        privacyTokenOn1to1: boolean;
+        profilePicPrivacyToken: boolean;
+        lidTrustedTokenIssueToLid: boolean;
+    };
+    messageSecretStore: import("../index.js").MessageSecretStore;
+    createCallLink: (type: "audio" | "video", event?: {
+        startTime: number;
+    }, timeoutMs?: number) => Promise<string | undefined>;
+    getBotListV2: () => Promise<import("../index.js").BotListInfo[]>;
+    messageMutex: import("../Utils/make-mutex.js").KeyedMutex;
+    receiptMutex: import("../Utils/make-mutex.js").KeyedMutex;
+    appStatePatchMutex: import("../Utils/make-mutex.js").KeyedMutex;
+    notificationMutex: {
+        mutex<T>(code: () => Promise<T> | T): Promise<T>;
+    };
+    upsertMessage: (msg: WAMessage, type: import("../index.js").MessageUpsertType) => Promise<void>;
+    appPatch: (patchCreate: import("../index.js").WAPatchCreate) => Promise<void>;
+    sendPresenceUpdate: (type: import("../index.js").WAPresence, toJid?: string) => Promise<void>;
+    presenceSubscribe: (toJid: string) => Promise<void>;
+    profilePictureUrl: (jid: string, type?: "preview" | "image", timeoutMs?: number) => Promise<string | undefined>;
+    fetchBlocklist: () => Promise<(string | undefined)[]>;
+    fetchStatus: (...jids: string[]) => Promise<import("../index.js").USyncQueryResultList[] | undefined>;
+    fetchDisappearingDuration: (...jids: string[]) => Promise<import("../index.js").USyncQueryResultList[] | undefined>;
+    updateProfilePicture: (jid: string, content: WAMediaUpload, dimensions?: {
+        width: number;
+        height: number;
+    }) => Promise<void>;
+    removeProfilePicture: (jid: string) => Promise<void>;
+    updateProfileStatus: (status: string) => Promise<void>;
+    updateProfileName: (name: string) => Promise<void>;
+    getUsername: () => Promise<import("../index.js").UsernameInfo>;
+    setUsername: ((username: string) => Promise<void>) & ((username: string, options?: import("./username.js").SetUsernameOptions) => Promise<any>);
+    removeUsername: () => Promise<void>;
+    checkUsernameAvailability: (username: string) => Promise<import("../index.js").UsernameAvailability>;
+    setUsernameKey: (key: string) => Promise<void>;
+    removeUsernameKey: () => Promise<void>;
+    resolveUsername: (username: string, { key }?: {
+        key?: string;
+    }) => Promise<import("../index.js").ResolvedUsername>;
+    fetchUsernames: (...jids: string[]) => Promise<{
+        id: string;
+        username: string | null;
+    }[]>;
+    learnUsernames: (updates: import("../index.js").UsernameUpdate[]) => void;
+    applySyncedOwnUsername: (username: string | null) => Promise<void>;
+    updateBlockStatus: (jid: string, action: "block" | "unblock") => Promise<void>;
+    updateDisableLinkPreviewsPrivacy: (isPreviewsDisabled: boolean) => Promise<void>;
+    updateCallPrivacy: (value: import("../index.js").WAPrivacyCallValue) => Promise<void>;
+    updateMessagesPrivacy: (value: import("../index.js").WAPrivacyMessagesValue) => Promise<void>;
+    updateLastSeenPrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    updateOnlinePrivacy: (value: import("../index.js").WAPrivacyOnlineValue) => Promise<void>;
+    updateProfilePicturePrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    updateStatusPrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    updateReadReceiptsPrivacy: (value: import("../index.js").WAReadReceiptsValue) => Promise<void>;
+    updateGroupsAddPrivacy: (value: import("../index.js").WAPrivacyGroupAddValue) => Promise<void>;
+    updateDefaultDisappearingMode: (duration: number) => Promise<void>;
+    getBusinessProfile: (jid: string) => Promise<import("../index.js").WABusinessProfile | void>;
+    resyncAppState: (collections: readonly ("critical_unblock_low" | "regular_high" | "regular_low" | "critical_block" | "regular")[], isInitialSync: boolean) => Promise<void>;
+    chatModify: (mod: import("../index.js").ChatModification, jid: string) => Promise<void>;
+    cleanDirtyBits: (type: "account_sync" | "groups", fromTimestamp?: number | string) => Promise<void>;
+    addOrEditContact: (jid: string, contact: import("protococktail").proto.SyncActionValue.IContactAction) => Promise<void>;
+    removeContact: (jid: string) => Promise<void>;
+    placeholderResendCache: import("../index.js").CacheStore;
+    getAgents: () => Promise<import("../index.js").BusinessAgent[]>;
+    getChatAssignment: (jid: string) => Promise<import("../index.js").BusinessAgent | undefined>;
+    getAssignedChats: (agent: string | import("../index.js").BusinessAgent) => Promise<string[]>;
+    assignChat: (jid: string, agent: string | import("../index.js").BusinessAgent) => Promise<void>;
+    unassignChat: (jid: string) => Promise<void>;
+    addLabel: (jid: string, labels: import("../index.js").LabelActionBody) => Promise<void>;
+    addChatLabel: (jid: string, labelId: string) => Promise<void>;
+    removeChatLabel: (jid: string, labelId: string) => Promise<void>;
+    addMessageLabel: (jid: string, messageId: string, labelId: string) => Promise<void>;
+    removeMessageLabel: (jid: string, messageId: string, labelId: string) => Promise<void>;
+    star: (jid: string, messages: {
+        id: string;
+        fromMe?: boolean;
+    }[], star: boolean) => Promise<void>;
+    addOrEditQuickReply: (quickReply: import("../Types/Bussines.js").QuickReplyAction) => Promise<void>;
+    removeQuickReply: (timestamp: string) => Promise<void>;
+    type: "md";
+    ws: import("./Client/index.js").WebSocketClient;
+    ev: import("../index.js").BaileysEventEmitter<import("../index.js").BaileysEventMap> & {
+        process(handler: (events: Partial<import("../index.js").BaileysEventMap>) => void | Promise<void>): () => void;
+        buffer(): void;
+        createBufferedFunction<A extends any[], T>(work: (...args: A) => Promise<T>): (...args: A) => Promise<T>;
+        flush(): boolean;
+        isBuffering(): boolean;
+        destroy(): void;
+    };
+    authState: {
+        creds: import("../index.js").AuthenticationCreds;
+        keys: import("../index.js").SignalKeyStoreWithRecordTransaction;
+    };
+    signalRepository: import("../index.js").SignalRepositoryWithLIDStore;
+    user: import("../index.js").Contact | undefined;
+    generateMessageTag: () => string;
+    query: (node: import("../index.js").BinaryNode, timeoutMs?: number) => Promise<any>;
+    waitForMessage: <T>(msgId: string, timeoutMs?: number | undefined) => Promise<T>;
+    waitForSocketOpen: () => Promise<void>;
+    sendRawMessage: (data: Uint8Array | Buffer) => Promise<void>;
+    sendNode: (frame: import("../index.js").BinaryNode) => Promise<void>;
+    logout: (msg?: string) => Promise<void>;
+    end: (error: Error | undefined) => Promise<void>;
+    connect: () => Promise<void>;
+    disconnect: (error?: Error) => Promise<void>;
+    destroy: (error?: Error) => Promise<void>;
+    getStatus: () => SocketStatus;
+    registerSocketEndHandler: (handler: (error: Error | undefined) => void | Promise<void>) => void;
+    registerConnectionEndHandler: (handler: (error: Error | undefined) => void | Promise<void>) => void;
+    onUnexpectedError: (err: Error | import("@hapi/boom").Boom, msg: string) => void;
+    uploadPreKeys: (count?: number) => Promise<void>;
+    uploadPreKeysToServerIfRequired: () => Promise<void>;
+    digestKeyBundle: () => Promise<void>;
+    rotateSignedPreKey: () => Promise<void>;
+    requestPairingCode: (phoneNumber: string, customPairingCode?: string) => Promise<string>;
+    updateServerTimeOffset: ({ attrs }: import("../index.js").BinaryNode) => void;
+    sendUnifiedSession: () => Promise<void>;
+    wamBuffer: import("../index.js").BinaryInfo;
+    waitForConnectionUpdate: (check: (update: Partial<import("../index.js").ConnectionState>) => Promise<boolean | undefined>, timeoutMs?: number) => Promise<void>;
+    sendWAMBuffer: (wamBuffer: Buffer) => Promise<any>;
+    executeUSyncQuery: (usyncQuery: import("../index.js").USyncQuery) => Promise<import("../index.js").USyncQueryResult | undefined>;
+    onWhatsApp: (...phoneNumber: string[]) => Promise<{
+        jid: string;
+        exists: boolean;
+    }[] | undefined>;
+    fetchAccountReachoutTimelock: () => Promise<import("../index.js").ReachoutTimelockState>;
+    fetchNewChatMessageCap: () => Promise<import("../index.js").NewChatMessageCapInfo>;
+    fetchIntegrators: () => Promise<import("./interop.js").InteropIntegrator[]>;
+    acceptInteropTOS: () => Promise<void>;
+    optInIntegrators: (integratorIds?: number[]) => Promise<void>;
+    optOutIntegrators: (integratorIds?: number[]) => Promise<void>;
+    resolveInteropUser: (externalId: string, integratorId: number) => Promise<import("./interop.js").InteropUserResult | null>;
+    resolveInteropUsers: (users: import("./interop.js").InteropUserInput[]) => Promise<import("./interop.js").InteropUserResult[]>;
+    getReachabilitySettings: () => Promise<any>;
+    setReachabilitySettings: (users: import("./interop.js").InteropUserInput[], enabled?: string) => Promise<void>;
+    blockInteropUser: (jid: string) => Promise<void>;
+    unblockInteropUser: (jid: string) => Promise<void>;
+    reportInteropSpam: (jid: string, spamFlow?: string) => Promise<void>;
+    trustInteropContact: (jid: string) => Promise<void>;
+    initInterop: () => Promise<import("./interop.js").InteropIntegrator[]>;
+    resetInteropSession: (jid: string) => Promise<void>;
+    createInteropGroup: (participants: string[]) => Promise<any>;
+    leaveInteropGroup: (jids: string | string[]) => Promise<any>;
+    addParticipantsToInteropGroup: (groupJid: string, participants: string[]) => Promise<any>;
+    queryInteropGroupInfo: (groupJid: string) => Promise<any>;
+    updateInteropPrivacySetting: (feature: string, setting: string) => Promise<any>;
+    updateInteropPrivacySettingWithContactList: (feature: string, setting: string, contacts: unknown, contactListType: string, dhash?: string) => Promise<any>;
+    getInteropGroupAddPrivacy: (jid: string, integratorId: number) => Promise<boolean>;
+    INTEGRATOR_BIRDYCHAT: typeof import("./interop.js").INTEGRATOR_BIRDYCHAT;
+    INTEGRATOR_HAIKET: typeof import("./interop.js").INTEGRATOR_HAIKET;
+    INTEROP_MEX_QUERY_IDS: typeof import("./interop.js").INTEROP_MEX_QUERY_IDS;
+    getPrivacySettings: (jid: string, features?: string[] | null) => Promise<any>;
+    setPrivacySetting: (feature: import("./privacy.js").PrivacyFeature, setting: import("./privacy.js").PrivacySetting) => Promise<any>;
+    updatePrivacyContactList: (feature: import("./privacy.js").PrivacyFeature, setting: import("./privacy.js").PrivacySetting, jids: string[]) => Promise<any>;
+    getPrivacyContactList: (feature: import("./privacy.js").PrivacyFeature, setting: import("./privacy.js").PrivacySetting) => Promise<any>;
+    updateTextStatus: (text: string, emoji?: string | null) => Promise<any>;
+    getTextStatusList: (jids: string[], lastUpdateTime?: number | string | null) => Promise<any>;
+    updateUserStatus: (status: string) => Promise<any>;
+    fetchUserPictureInfo: (jid: string) => Promise<any>;
+    setProfilePictureMex: (imageBase64: string, type?: string) => Promise<any>;
+    accountLogin: (phoneNumber: string) => Promise<any>;
+    accountLogout: (phoneNumber: string, enabledBiometric?: boolean) => Promise<any>;
+    addMultiAccountLink: (phoneNumber: string) => Promise<any>;
+    addTrustedDevice: (deviceId: string, deviceName: string) => Promise<any>;
+    getTrustedDevices: () => Promise<any>;
+    untrustTrustedDevice: (deviceId: string, reason?: string) => Promise<any>;
+    deleteTrustedDevice: (deviceId: string) => Promise<any>;
+    revokeMultiAccount: (accountJid: string) => Promise<any>;
+    fetchMobileConfig: (apiVersion?: number, epRefreshId?: number, flags?: string) => Promise<any>;
+    notifyPushName: (groupJid: string, participants: {
+        jid: string;
+        pushName: string;
+    }[]) => Promise<any>;
+    contactIntegrityQuery: (jids: string[], useCase?: string) => Promise<any>;
+    bizIntegrityQuery: (jids: string[]) => Promise<any>;
+    linkedProfilesSet: (profiles: import("./privacy.js").LinkedProfileInput[]) => Promise<any>;
+    linkedProfilesRemove: (types: string[]) => Promise<any>;
+    linkedProfilesUpdate: (profiles: {
+        type: string;
+        showOnProfile: boolean;
+    }[]) => Promise<any>;
+    migrateBlocklistLid: (jids: string[], dhash?: string, dirtyAck?: boolean) => Promise<any>;
+    qrCodeScan: (qrData: string) => Promise<any>;
+    PRIVACY_MEX_IDS: typeof import("./privacy.js").PRIVACY_MEX_IDS;
+    setAccessToken: (token: string | null) => void;
+    setWamoAuth: (auth: import("./graphql.js").WamoAuth, host?: string | null) => void;
+    acquireAccessToken: () => Promise<string>;
+    executeWWWGraphQL: import("./graphql.js").GraphQLExecutor;
+    executeFacebookGraphQL: import("./graphql.js").GraphQLExecutor;
+    executeWamoGraphQL: (docId: string, variables: Record<string, unknown>, wamoAuth?: import("./graphql.js").WamoAuth, dataPath?: string | null, wamoHost?: string) => Promise<any>;
+    executeWMexQuery: (variables: Record<string, unknown>, queryId: string, dataPath: string) => Promise<any>;
+    aiStudioMemoryQuery: () => Promise<any>;
+    aiStudioMemoryDelete: (id: string) => Promise<any>;
+    aiStudioMemoryDeleteAll: () => Promise<any>;
+    metaAiMemoryQuery: () => Promise<any>;
+    metaAiUnifiedMemoryQuery: () => Promise<any>;
+    metaAiMemoryDelete: (id: string) => Promise<any>;
+    metaAiMemoryDeleteAll: () => Promise<any>;
+    metaAiMemoryOptOutStatus: () => Promise<any>;
+    metaAiMemoryOptOutUpdate: (optOut: boolean) => Promise<any>;
+    metaAiCommandGet: (chatJid: string, command: string) => Promise<any>;
+    metaAiVoiceOptionsFetch: () => Promise<any>;
+    metaAiVoiceOptionsWithDefaultFetch: () => Promise<any>;
+    aiSubscriptionState: () => Promise<any>;
+    aiSubscriptionUsageData: () => Promise<any>;
+    imagineEdit: (imageId: string, prompt: string) => Promise<any>;
+    imagineEditVideo: (videoId: string, styleId: string) => Promise<any>;
+    imagineExpand: (imageId: string, direction: string) => Promise<any>;
+    imagineGenerateAnimate: (imageId: string, options?: Record<string, unknown>) => Promise<any>;
+    imagineIntents: (prompt: string) => Promise<any>;
+    imagineCanvasContent: (canvasId: string) => Promise<any>;
+    imagineSpotlight: (prompt: string, options?: Record<string, unknown>) => Promise<any>;
+    imagineVideoStatus: (jobId: string) => Promise<any>;
+    imagineReport: (imageId: string, reason: string) => Promise<any>;
+    imagineMeIsOnboarded: () => Promise<any>;
+    imagineMeOnboarding: (input: unknown) => Promise<any>;
+    imagineMeOnboardingWithValidation: (input: unknown) => Promise<any>;
+    imagineMeDeleteOnboarding: () => Promise<any>;
+    imagineEditVideoStyles: () => Promise<any>;
+    aiCreationFetchCreatedBot: (botId: string) => Promise<any>;
+    aiCreationUpdatePersona: (botId: string, updates: Record<string, unknown>) => Promise<any>;
+    aiCreationDeletePersona: (botId: string) => Promise<any>;
+    aiCreationUploadImage: (imageData: unknown) => Promise<any>;
+    aiCreationCheckCreatedByMe: (botId: string) => Promise<any>;
+    aiCreationFetchVoiceSample: (voiceId: string) => Promise<any>;
+    aiHomeFetchUserCreatedPersonas: () => Promise<any>;
+    aiHomeSearch: (query: string) => Promise<any>;
+    aiCharacterUpdateHideStatus: (botId: string, hidden: boolean) => Promise<any>;
+    botProactiveMessageControlStatus: (botId: string) => Promise<any>;
+    botProactiveMessageControlUpdate: (botId: string, enabled: boolean) => Promise<any>;
+    botProfilesSync: () => Promise<any>;
+    avatarUserRecovery: () => Promise<any>;
+    loadAvatarPoses: () => Promise<any>;
+    saveAvatarPose: (poseId: string, options?: Record<string, unknown>) => Promise<any>;
+    selectedOrDefaultPose: () => Promise<any>;
+    createEvent: (input: unknown) => Promise<any>;
+    getEvent: (eventId: string) => Promise<any>;
+    updateEvent: (eventId: string, updates: Record<string, unknown>) => Promise<any>;
+    deleteEvent: (eventId: string) => Promise<any>;
+    listEvents: (options?: Record<string, unknown>) => Promise<any>;
+    updateEventRsvp: (eventId: string, rsvp: unknown) => Promise<any>;
+    addEventInvitations: (eventId: string, jids: string[]) => Promise<any>;
+    removeEventInvitations: (eventId: string, jids: string[]) => Promise<any>;
+    removeSelfEventInvitation: (eventId: string) => Promise<any>;
+    getOrCreateEventInviteLink: (eventId: string) => Promise<any>;
+    rotateEventInviteLink: (eventId: string) => Promise<any>;
+    getEventLinkPreview: (url: string) => Promise<any>;
+    listPresetCoverImages: () => Promise<any>;
+    getBusinessProfileWebsiteShimUrl: (bizJid: string) => Promise<any>;
+    waWebBizCreateOrderJob: (input: unknown) => Promise<any>;
+    waWebBizGraphqlRefreshCart: (cartId: string) => Promise<any>;
+    waWebBizQueryOrderJob: (jobId: string) => Promise<any>;
+    whatsappCatalogReportProduct: (productId: string, reason: string) => Promise<any>;
+    brandIdsGetPhoneNumbers: (brandId: string) => Promise<any>;
+    businessInteractionPills: (bizJid: string) => Promise<any>;
+    externalCtxAuthoriseWAChat: (input: unknown) => Promise<any>;
+    brGetAuthOptions: () => Promise<any>;
+    brSaveCpf: (cpf: string) => Promise<any>;
+    brCreateEnrollment: (options: Record<string, unknown>) => Promise<any>;
+    brCompleteEnrollmentRegistration: (input: unknown) => Promise<any>;
+    brGetEnrollmentOptions: () => Promise<any>;
+    brAuthorizePayment: (input: unknown) => Promise<any>;
+    getPixBankList: () => Promise<any>;
+    getMerchantPixInfo: (merchantId: string) => Promise<any>;
+    completePixTransaction: (input: unknown) => Promise<any>;
+    payWithPixPrecheck: (input: unknown) => Promise<any>;
+    paymentHealthChecks: () => Promise<any>;
+    getPaymentKey: () => Promise<any>;
+    genCreatePaymentKey: (input: unknown) => Promise<any>;
+    genUpdatePaymentKey: (input: unknown) => Promise<any>;
+    genDeletePaymentKey: (keyId: string) => Promise<any>;
+    getBillerPlans: (billerId: string) => Promise<any>;
+    getBillReceipt: (billId: string) => Promise<any>;
+    getBillComplaintUrl: (billId: string) => Promise<any>;
+    paymentReminderCreate: (input: unknown) => Promise<any>;
+    paymentReminderGet: (reminderId: string) => Promise<any>;
+    paymentReminderCancel: (reminderId: string) => Promise<any>;
+    paymentReminderStop: (reminderId: string) => Promise<any>;
+    genShareRemittanceIntent: (input: unknown) => Promise<any>;
+    getRemittanceTransactionDetails: (txId: string) => Promise<any>;
+    saveRemittancePaymentMessageId: (input: unknown) => Promise<any>;
+    saveSenderPaymentMessagePreference: (preference: unknown) => Promise<any>;
+    getEligibility: (feature?: string | null) => Promise<any>;
+    enrollAndGetIncentiveReferralId: (input: unknown) => Promise<any>;
+    getSubscriptionsAndFeatureFlags: () => Promise<any>;
+    getUpiAccounts: () => Promise<any>;
+    getUpiLiteDetails: () => Promise<any>;
+    getUpiToken: (upiAccountId: string) => Promise<any>;
+    getUpiPurposeLimitingKey: () => Promise<any>;
+    upiCreateMandate: (input: unknown) => Promise<any>;
+    upiAcceptMandate: (mandateId: string) => Promise<any>;
+    upiRejectMandate: (mandateId: string) => Promise<any>;
+    upiExecuteMandate: (mandateId: string) => Promise<any>;
+    upiPauseMandate: (mandateId: string) => Promise<any>;
+    upiResumeMandate: (mandateId: string) => Promise<any>;
+    upiRevokeMandate: (mandateId: string) => Promise<any>;
+    pmtaGetAiControls: () => Promise<any>;
+    pmtaSetAiControls: (controls: unknown) => Promise<any>;
+    wamoSubQueryStatus: (newsletterJid: string) => Promise<any>;
+    wamoSubCancelSubscription: (newsletterJid: string, subscriptionId: string) => Promise<any>;
+    wamoSubOverrideStatus: (newsletterJid: string, status: string) => Promise<any>;
+    wamoAfsSubscriptionInfo: (newsletterJid: string) => Promise<any>;
+    wamoPromoIdQuery: (newsletterJid: string) => Promise<any>;
+    wamoPromoIdSet: (newsletterJid: string, promoId: string) => Promise<any>;
+    wamoPromoIdDelete: (newsletterJid: string) => Promise<any>;
+    facebookAccountName: () => Promise<any>;
+    instagramAccountName: () => Promise<any>;
+    getSignupMetadata: () => Promise<any>;
+    registerInit: (input: unknown) => Promise<any>;
+    registerAllAccounts: () => Promise<any>;
+    checkDeviceRegistration: (deviceId: string) => Promise<any>;
+    canonicalEntQueryFeature: (feature: string) => Promise<any>;
+    canonicalEntSetupFeature: (feature: string, options?: Record<string, unknown>) => Promise<any>;
+    canonicalEntTeardownFeature: (feature: string) => Promise<any>;
+    wwwCanonicalUserValid: (token: string) => Promise<any>;
+    waffleUserAgeCheck: () => Promise<any>;
+    getAiPredictedAge: () => Promise<any>;
+    submitBugReport: (input: unknown) => Promise<any>;
+    supportContactForm: (input: unknown) => Promise<any>;
+    createGroupSuspensionAppeal: (groupJid: string, reason: string) => Promise<any>;
+    createDogfoodingTask: (input: unknown) => Promise<any>;
+    hatchChannelLink: (input: unknown) => Promise<any>;
+    hatchChannelMetadata: (channelId: string) => Promise<any>;
+    oxygenChannelOptIn: (channelId: string) => Promise<any>;
+    oxygenChannelOptOut: (channelId: string) => Promise<any>;
+    oxygenChannelStatus: (channelId: string) => Promise<any>;
+    paslGetLoggerConfig: () => Promise<any>;
+    quickPromotionBatchFetch: (input: unknown) => Promise<any>;
+    waQuickPromotionLog: (events: unknown) => Promise<any>;
+    waSupportMessageFeedback: (input: unknown) => Promise<any>;
+    waGizmoPostMetadata: (postId: string) => Promise<any>;
+    unifiedConversationStarters: (chatJid: string) => Promise<any>;
+    getSubscribedTasksForThread: (threadId: string) => Promise<any>;
+    editGenAiTask: (taskId: string, updates: Record<string, unknown>) => Promise<any>;
+    deleteGenAiTasks: (taskIds: string[]) => Promise<any>;
+    deleteUserBillAccount: () => Promise<any>;
+    metaPoiTypeAhead: (query: string) => Promise<any>;
+    metaConfigFetch: () => Promise<any>;
+    bizAlertsNotificationList: () => Promise<any>;
+    bizAlertsUpdate: (alertId: string, read: boolean) => Promise<any>;
+    ctwaAdsContextBiz: (bizJid: string) => Promise<any>;
+    digitalContentIapPurchaseQuote: (input: unknown) => Promise<any>;
+    getCompliance: () => Promise<any>;
+    setCompliance: (complianceType: string, accepted: boolean) => Promise<any>;
+    getCustomUrls: () => Promise<any>;
+    getDcpProducts: (categoryId?: string | null) => Promise<any>;
+    acDcCreateCommerceNonce: (input: unknown) => Promise<any>;
+    fbUsernameRecommendations: (source?: string | null) => Promise<any>;
+    wamoUserBasic: () => Promise<any>;
+    wamoCreateUser: (input: unknown) => Promise<any>;
+    wamoDeleteUser: () => Promise<any>;
+    wamoLinkUser: (input: unknown) => Promise<any>;
+    wamoHeartbeat: () => Promise<any>;
+    wamoHidePage: (pageId: string) => Promise<any>;
+    wamoUnhidePage: (pageId: string) => Promise<any>;
+    wamoUnhidePageV2: (pageId: string) => Promise<any>;
+    wamoHidePromo: (promoId: string) => Promise<any>;
+    wamoReportPromo: (promoId: string, reason: string) => Promise<any>;
+    wamoStartViewerSession: (pageId: string) => Promise<any>;
+    wamoBloksGetLayout: (layoutId: string, context?: Record<string, unknown>) => Promise<any>;
+    wamoDyiJobCreate: (input: unknown) => Promise<any>;
+    wamoDyiJobDelete: (jobId: string) => Promise<any>;
+    wamoDyiJobStatus: (jobId: string) => Promise<any>;
+    WWW_GQL_IDS: {
+        readonly AI_IMAGINE_EDIT_VIDEO_STYLES: "27077837108487436";
+        readonly AI_STUDIO_MEMORY_DELETE_ALL: "30717961127818650";
+        readonly AI_STUDIO_MEMORY_DELETE: "9705428856224794";
+        readonly AI_STUDIO_MEMORY_QUERY: "31947510941561276";
+        readonly AI_CHARACTER_UPDATE_HIDE_STATUS: "9487449704689544";
+        readonly AI_CREATION_CHECK_CREATED_BY_ME: "25141566425478200";
+        readonly AI_CREATION_DELETE_PERSONA: "24692252033716044";
+        readonly AI_CREATION_FETCH_CREATED_BOT: "25201089862855984";
+        readonly AI_CREATION_FETCH_VOICE_SAMPLE: "25257088623922964";
+        readonly AI_CREATION_UPDATE_PERSONA: "25011855005109940";
+        readonly AI_CREATION_UPLOAD_IMAGE: "25003350059353070";
+        readonly AI_HOME_FETCH_USER_CREATED_PERSONAS: "26593306827004416";
+        readonly AI_HOME_SEARCH: "27216563884595110";
+        readonly AI_SUBSCRIPTION_STATE: "36037182252547600";
+        readonly AI_SUBSCRIPTION_USAGE_DATA: "25534888536186100";
+        readonly META_AI_MEMORY_DELETE: "24675700195394532";
+        readonly META_AI_MEMORY_DELETE_ALL: "25139336568989424";
+        readonly META_AI_MEMORY_QUERY: "24926755306989290";
+        readonly META_AI_UNIFIED_MEMORY_QUERY: "25207057475554616";
+        readonly META_AI_VOICE_OPTIONS_FETCH: "25173439348954280";
+        readonly META_AI_VOICE_OPTIONS_WITH_DEFAULT_FETCH: "32678535865070708";
+        readonly META_AI_MEMORY_OPT_OUT_STATUS: "32233077506339604";
+        readonly META_AI_MEMORY_OPT_OUT_UPDATE: "24192448100382070";
+        readonly META_AI_COMMAND_GET: "26391941983796720";
+        readonly META_CONFIG_FETCH: "26061411083512356";
+        readonly META_POI_TYPE_AHEAD: "24998731673114764";
+        readonly IMAGINE_CANVAS_CONTENT: "25210964258554530";
+        readonly IMAGINE_EDIT: "26387089294279400";
+        readonly IMAGINE_EDIT_VIDEO: "34646600944984156";
+        readonly IMAGINE_EXPAND: "27439000172356856";
+        readonly IMAGINE_GENERATE_ANIMATE: "26556281783984270";
+        readonly IMAGINE_INTENTS: "27226922903577250";
+        readonly IMAGINE_ME_DELETE_ONBOARDING: "25412186125078290";
+        readonly IMAGINE_ME_IS_ONBOARDED: "25177591448557896";
+        readonly IMAGINE_ME_ONBOARDING: "33085607387721668";
+        readonly IMAGINE_ME_ONBOARDING_WITH_VALIDATION: "33430299463235084";
+        readonly IMAGINE_REPORT: "26056343243953412";
+        readonly IMAGINE_SPOTLIGHT: "24814269768178584";
+        readonly IMAGINE_VIDEO_STATUS: "34577682511875320";
+        readonly IMMERSIVE_CREATION_COMPLETE: "25751460157775136";
+        readonly IMMERSIVE_CREATION_CONFIG: "32047877418194044";
+        readonly GEN_AI_IMAGINE_3P_FOR_INTENTS: "26873302172253410";
+        readonly AVATAR_USER_RECOVERY: "24876192928715390";
+        readonly LOAD_AVATAR_POSES: "25262916630008930";
+        readonly SAVE_AVATAR_POSE: "24194307116878704";
+        readonly SELECTED_OR_DEFAULT_POSE: "24956844700642720";
+        readonly ADD_EVENT_INVITATIONS: "26095825686706664";
+        readonly CREATE_EVENT: "27259582783645464";
+        readonly DELETE_EVENT: "24671535952543812";
+        readonly GET_EVENT: "26814174831581200";
+        readonly GET_EVENT_LINK_PREVIEW: "26580394538296892";
+        readonly GET_OR_CREATE_EVENT_INVITE_LINK: "26392982740362904";
+        readonly LIST_EVENTS: "35283909937920624";
+        readonly LIST_PRESET_COVER_IMAGES: "34976018872012652";
+        readonly REMOVE_EVENT_INVITATIONS: "27723734560563308";
+        readonly REMOVE_SELF_EVENT_INVITATION: "27063717026648636";
+        readonly ROTATE_EVENT_INVITE_LINK: "27134834146102810";
+        readonly UPDATE_EVENT: "35415093074772810";
+        readonly UPDATE_EVENT_RSVP: "25954023907630800";
+        readonly BR_AUTHORIZE_BIOMETRIC_PAYMENT: "26860182267017040";
+        readonly BR_COMPLETE_ENROLLMENT_REGISTRATION: "34346544594993864";
+        readonly BR_GET_AUTH_OPTIONS: "26954282557514064";
+        readonly BR_SAVE_CPF: "25491798377107610";
+        readonly COMPLETE_PIX_TRANSACTION: "25561969973442564";
+        readonly CREATE_ENROLLMENT: "34570903025891764";
+        readonly GEN_CREATE_PAYMENT_KEY: "24662763616751130";
+        readonly GEN_DELETE_PAYMENT_KEY: "25206218195637620";
+        readonly GEN_SHARE_REMITTANCE_TRANSACTION_INTENT: "27219114284360650";
+        readonly GEN_UPDATE_PAYMENT_KEY: "31853210500991230";
+        readonly GET_BILL_COMPLAINT_URL: "33320245170908124";
+        readonly GET_BILL_RECEIPT: "24825217813815704";
+        readonly GET_BILLER_PLANS: "27309428811987468";
+        readonly GET_ELIGIBILITY: "26212557348384404";
+        readonly GET_ENROLLMENT_REGISTRATION_OPTIONS: "26215100541486172";
+        readonly GET_MERCHANT_PIX_INFO: "32899184613062020";
+        readonly GET_PAYMENT_KEY: "32245076985140016";
+        readonly GET_PIX_BANK_LIST: "23883352801362930";
+        readonly GET_REMITTANCE_TRANSACTION_DETAILS: "27062965096645132";
+        readonly PAYMENT_HEALTH_CHECKS: "26301245572841100";
+        readonly PAYMENT_REMINDER_CANCEL: "24755605054137416";
+        readonly PAYMENT_REMINDER_CREATE: "26322317040760200";
+        readonly PAYMENT_REMINDER_GET: "26644104721946830";
+        readonly PAYMENT_REMINDER_STOP: "26813099368301640";
+        readonly PAY_WITH_PIX_PRECHECK: "25489011890740690";
+        readonly SAVE_REMITTANCE_PAYMENT_MESSAGE_ID: "26662893096684910";
+        readonly SAVE_SENDER_PAYMENT_MESSAGE_PREFERENCE: "35084492951197548";
+        readonly GET_UPI_ACCOUNTS: "25691302307224710";
+        readonly GET_UPI_LITE_DETAILS: "25808397275476136";
+        readonly GET_UPI_PURPOSE_LIMITING_KEY: "25956012240759790";
+        readonly GET_UPI_TOKEN: "25639185495767704";
+        readonly UPI_ACCEPT_MANDATE: "26786867597629452";
+        readonly UPI_CREATE_MANDATE: "26775212245448044";
+        readonly UPI_EXECUTE_MANDATE: "26461549356828410";
+        readonly UPI_PAUSE_MANDATE: "27067583129520630";
+        readonly UPI_REJECT_MANDATE: "26669988755996836";
+        readonly UPI_RESUME_MANDATE: "26691956223780310";
+        readonly UPI_REVOKE_MANDATE: "25917438317930590";
+        readonly ENROLL_AND_GET_INCENTIVE_REFERRAL_ID: "26794756530116496";
+        readonly PMTA_GET_AI_CONTROLS: "35629699809954692";
+        readonly PMTA_SET_AI_CONTROLS: "35241761128770990";
+        readonly WAMO_AFS_SUBSCRIPTION_INFO: "26173991525527520";
+        readonly WAMO_PROMO_ID_DELETE: "35985621974354824";
+        readonly WAMO_PROMO_ID_QUERY: "35176707691976468";
+        readonly WAMO_PROMO_ID_SET: "27944525051814324";
+        readonly WAMO_SUB_CANCEL_SUBSCRIPTION: "24229142763394572";
+        readonly WAMO_SUB_OVERRIDE_STATUS: "24524888373876350";
+        readonly WAMO_SUB_QUERY_STATUS: "25015488928115160";
+        readonly BRAND_IDS_GET_PHONE_NUMBERS: "33159498536982770";
+        readonly BUSINESS_INTERACTION_PILLS: "26641674408836110";
+        readonly GET_BUSINESS_PROFILE_WEBSITE_SHIM_URL: "32216187747994820";
+        readonly WA_WEB_BIZ_CREATE_ORDER_JOB: "26504097415860764";
+        readonly WA_WEB_BIZ_GRAPHQL_REFRESH_CART: "25888664220811280";
+        readonly WA_WEB_BIZ_QUERY_ORDER_JOB: "26400495852915744";
+        readonly WHATSAPP_CATALOG_REPORT_PRODUCT: "31943750621890740";
+        readonly EXTERNAL_CTX_AUTHORISE_WA_CHAT: "31162432756736010";
+        readonly FACEBOOK_ACCOUNT_NAME: "25250471057951830";
+        readonly INSTAGRAM_ACCOUNT_NAME: "25214758521544980";
+        readonly GET_SIGNUP_METADATA: "26051411631187570";
+        readonly GET_SUBSCRIPTIONS_AND_FEATURE_FLAGS: "26245030708467560";
+        readonly REGISTER_ALL_ACCOUNTS: "33722449810701640";
+        readonly REGISTER_INIT: "25224082377250600";
+        readonly CHECK_DEVICE_REGISTRATION: "27544422375150964";
+        readonly CANONICAL_ENT_QUERY_FEATURE: "24676915942008136";
+        readonly CANONICAL_ENT_SETUP_FEATURE: "24192659730425376";
+        readonly CANONICAL_ENT_TEARDOWN_FEATURE: "30858669277110520";
+        readonly WWW_CANONICAL_USER_VALID: "25129145013440740";
+        readonly WAFFLE_USER_AGE_CHECK: "26764575806469450";
+        readonly BOT_PROACTIVE_MSG_CONTROL_STATUS: "24651002484600324";
+        readonly BOT_PROACTIVE_MSG_CONTROL_UPDATE: "24122315620764244";
+        readonly BOT_PROFILES_SYNC: "25828046330205656";
+        readonly CREATE_DOGFOODING_TASK: "26434237576236230";
+        readonly CREATE_GROUP_SUSPENSION_APPEAL: "25646047815072530";
+        readonly DELETE_USER_BILL_ACCOUNT: "24937622855831030";
+        readonly EDIT_GEN_AI_TASK: "24357066917314970";
+        readonly DELETE_GEN_AI_TASKS: "24358846127109424";
+        readonly GET_SUBSCRIBED_TASKS_FOR_THREAD: "25301053199520772";
+        readonly HATCH_CHANNEL_LINK: "27380458404880336";
+        readonly HATCH_CHANNEL_METADATA: "36296584079940370";
+        readonly LOG_SERVER_SENT_INVITE_INTENT: "26580640204871220";
+        readonly OXYGEN_CHANNEL_OPT_IN: "32987565744221084";
+        readonly OXYGEN_CHANNEL_OPT_OUT: "25230178203329240";
+        readonly OXYGEN_CHANNEL_STATUS: "25600766796255944";
+        readonly PASL_GET_LOGGER_CONFIG: "25514254748263110";
+        readonly QUICK_PROMOTION_BATCH_FETCH: "27370264315996308";
+        readonly SUBMIT_BUG_REPORT: "25907249708909480";
+        readonly SUPPORT_CONTACT_FORM: "25272895205718040";
+        readonly UNIFIED_CONVERSATION_STARTERS: "34344055808526010";
+        readonly WA_GIZMO_POST_METADATA: "26390610653941050";
+        readonly WA_QUICK_PROMOTION_LOG: "24712276558462964";
+        readonly WA_SUPPORT_MESSAGE_FEEDBACK: "25850332711237184";
+        readonly GET_AI_PREDICTED_AGE: "34158896507030940";
+        readonly FETCH_META_AI_MODES: "26061411083512356";
+    };
+    FACEBOOK_GQL_IDS: {
+        readonly ACDC_CREATE_COMMERCE_NONCE: "24264828513176160";
+        readonly BIZ_ALERTS_NOTIFICATION_LIST: "25131061249916280";
+        readonly BIZ_ALERTS_UPDATE: "31887288120915504";
+        readonly CTWA_ADS_CONTEXT_BIZ: "26795336300063576";
+        readonly DIGITAL_CONTENT_IAP_PURCHASE_QUOTE: "24407486212227380";
+        readonly GET_COMPLIANCE: "25758882000383880";
+        readonly GET_CUSTOM_URLS: "24381430531538260";
+        readonly GET_DCP_PRODUCTS: "24562080436794784";
+        readonly SET_COMPLIANCE: "25904531552477560";
+        readonly USERNAME_RECOMMENDATIONS: "24622018447392760";
+    };
+    WAMO_GQL_IDS: {
+        readonly BLOKS_GET_LAYOUT: "35761428053502960";
+        readonly CREATE_USER: "26643102025382056";
+        readonly DELETE_USER: "26847597944871230";
+        readonly DYI_JOB_CREATE: "35432158949761170";
+        readonly DYI_JOB_DELETE: "35418212507825480";
+        readonly DYI_JOB_STATUS: "26233222629644330";
+        readonly HEARTBEAT: "26147852544878404";
+        readonly HIDE_PAGE: "26762670266664464";
+        readonly HIDE_PROMO: "26672924455626300";
+        readonly LINK_USER: "26986545907702584";
+        readonly REPORT_PROMO: "26170110515981668";
+        readonly START_VIEWER_SESSION: "25895257976843090";
+        readonly UNHIDE_PAGE: "26357347627241176";
+        readonly UNHIDE_PAGE_V2: "26343585518664600";
+        readonly USER_BASIC: "26217108451265492";
+    };
+    CLIENT_PERSIST_GQL_IDS: {
+        readonly ADD_MEMU_PROFILE_PHOTOS: "24668200096214476";
+        readonly CREATE_MEMU_PROFILE: "26069800429275530";
+        readonly DROP_IN_IMAGINE_GENERATE: "34481380128115810";
+        readonly FB_MEMU_PERMISSION_QUERY: "26457099770583124";
+        readonly FETCH_META_AI_MODES: "24685093691140660";
+        readonly GEN_AI_EDIT_ANIMATE: "26618842254369468";
+        readonly GEN_AI_EDIT_BACKDROP_SUGGESTIONS: "6884142735042929";
+        readonly GEN_AI_EDIT_IMAGE_BACKDROP: "24768153272860376";
+        readonly GEN_AI_EDIT_SUGGESTIONS: "27713400524973656";
+        readonly GEN_AI_EDIT_UPLOAD_AUTHENTIC_IMAGE: "8289643261132632";
+        readonly GEN_AI_IMAGINE_BULK_SEND_MEDIA_TO_CHAT: "9621096711262312";
+        readonly GEN_AI_IMAGINE_CANVAS_API: "26120441040992056";
+        readonly GEN_AI_IMAGINE_DOWNLOAD_MEDIA: "34879204598389744";
+        readonly GEN_AI_IMAGINE_EDIT: "26723939223901400";
+        readonly GEN_AI_IMAGINE_GENERATE_FLASH: "25517143427978588";
+        readonly GEN_AI_IMAGINE_GENERATE_FROM_IMAGE: "26234794616158744";
+        readonly GEN_AI_IMAGINE_GENERATE: "25754106557586292";
+        readonly GEN_AI_IMAGINE_GENERATE_STREAMING: "26021242964174344";
+        readonly GEN_AI_IMAGINE_HAS_MEMU_PROFILE: "25660710533526260";
+        readonly GEN_AI_IMAGINE_INSPIRATION_CANVAS_API: "26630710513263730";
+        readonly GEN_AI_IMAGINE_PROMPT_SUMMARIZATION: "8356011394456431";
+        readonly GEN_AI_IMAGINE_REGENERATE: "25723954363936656";
+        readonly GEN_AI_IMAGINE_RESTYLE_SECTIONS: "30782654914682896";
+        readonly GEN_AI_IMAGINE_SEND_MEDIA_TO_CHAT: "9040988989304072";
+        readonly GEN_AI_IMAGINE_SUGGESTIONS: "26477038211947360";
+        readonly GEN_AI_IMAGINE_UPDATE_MEMU_PROFILE_PERMISSION: "24987386417587030";
+        readonly GEN_AI_MEMU_UPDATE_VOICE: "25208555012114170";
+        readonly GEN_AI_SOCIAL_ENTITY_DETAILS: "27413840814867420";
+        readonly GEN_AI_VERIFY_MEMU_PHOTOS: "30310486848564932";
+        readonly GET_MEMU_STICKER_BY_ID: "8894972063896486";
+        readonly MAI_UNIFIED_USER: "24664034623258600";
+        readonly MAI_UNIFIED_USER_QUERY: "24774891068876300";
+        readonly MAI_UNIFIED_USER_RESET: "26233658572900960";
+        readonly MEMU_PREVIEW_PHOTO: "7416457868478773";
+        readonly MEMU_PROFILE_QUERY: "25494748856799176";
+        readonly MEMU_UPDATE_PROFILE: "8634007059959370";
+        readonly META_AI_FEEDBACK: "24461110943539464";
+        readonly META_AI_INTENT_CARD_NUX_ELIGIBILITY_RESET: "7906012969525854";
+        readonly META_AI_INTENT_CARD_NUX_IMPRESSION: "29146653178312916";
+        readonly META_AI_INTENT_CARD_NUX_IMPRESSION_QUERY: "7397847270321576";
+        readonly META_AI_MODES_QUERY: "9990098797780674";
+        readonly META_AI_RICH_PLACE_DETAILS: "26652957641066240";
+        readonly META_AI_SIDE_BY_SIDE_SURVEY_RESPONSE: "23972248465795460";
+        readonly META_AI_STOP_GENERATION: "25449755391321784";
+        readonly META_AI_BIZ_AGENT_VOICE_ATTACHMENTS: "32359943033604852";
+        readonly META_AI_CUSTOMIZATION_GEN_AI_SET_MODE: "31825632867051630";
+        readonly SIMPLE_ECHO: "8800911093353750";
+        readonly UPDATE_MEMU_SELFIE: "26374541155507065";
+    };
+    ENDPOINTS: {
+        readonly WWW: "https://graph.whatsapp.com/graphql";
+        readonly ACS: "https://acs.whatsapp.com/graphql";
+        readonly WAMO_PATH: "/api/wamo/graphql/";
+    };
+    passkeyExists: () => Promise<any>;
+    passkeyListExists: () => Promise<any>;
+    passkeyRequestChallenge: () => Promise<any>;
+    passkeyVerifyChallenge: (credentialId: string, authenticatorData: string, clientDataJson: string, signature: string) => Promise<any>;
+    passkeyDelete: (credentialId: string) => Promise<any>;
+    regPasskeyStart: () => Promise<any>;
+    regPasskeyFinish: (credentialId: string, attestationObject: string, clientDataJson: string) => Promise<any>;
+    regPasskeyEnable: () => Promise<any>;
+    regPasskeyDisable: () => Promise<any>;
+    regPasskeyClear: () => Promise<any>;
+    regPasskeyUpdateEncryptionStatus: (encryptionEnabled: boolean) => Promise<any>;
+    paymentsPasskeyHasCredential: () => Promise<any>;
+    paymentsPasskeyEnrollChallenge: () => Promise<any>;
+    paymentsPasskeyEnrollVerify: (credentialId: string, attestationObject: string, clientDataJson: string) => Promise<any>;
+    paymentsPasskeyRegisterFinish: (credentialId: string, attestationObject: string, clientDataJson: string) => Promise<any>;
+    paymentsPasskeyAuthChallenge: (credentialId: string) => Promise<any>;
+    paymentsPasskeyToggleOn: () => Promise<any>;
+    paymentsPasskeyToggleOff: () => Promise<any>;
+    paymentsPasskeyToggleChallenge: (credentialId: string) => Promise<any>;
+    paymentsPasskeyToggleCleanup: () => Promise<any>;
+    paymentsPasskeyCleanup: () => Promise<any>;
+    PASSKEY_MEX_IDS: typeof import("./passkey.js").PASSKEY_MEX_IDS;
+    checkUsername: (username: string, includeSuggestions?: boolean) => Promise<import("./username.js").UsernameCheckResult>;
+    checkUsernameMulti: (usernames: string[]) => Promise<any>;
+    deleteUsername: () => Promise<any>;
+    getMyUsername: () => Promise<string | null>;
+    getUsernameRecommendations: (source?: string | null) => Promise<any>;
+    setUsernamePin: (pin: string | null) => Promise<any>;
+    findUserByUsername: (username: string, pin?: string) => Promise<{
+        jid: string;
+        contact: boolean;
+    } | null>;
+    fetchContactUsernames: (...jids: string[]) => Promise<Array<{
+        id: string;
+        username: string | null;
+    }>>;
+    fetchUsername: (jid: string) => Promise<string | null>;
+    phoneToLid: (phone: string) => Promise<string | null>;
+    lidToPhone: (lid: string) => Promise<string | null>;
+    USERNAME_QUERY_IDS: typeof import("./username.js").USERNAME_QUERY_IDS;
+    USERNAME_CHECK_RESULT: typeof import("./username.js").USERNAME_CHECK_RESULT;
+    USERNAME_SOURCE: typeof import("./username.js").USERNAME_SOURCE;
+    sendJsonMessage: (jid: string, content?: Record<string, unknown>, options?: any) => Promise<any>;
+    sendActionPoll: (jid: string, name?: string, pollOptions?: {
+        vote: string;
+        action: any;
+    }[], options?: any) => Promise<any>;
+    resolvePollAction: (pollMessageId: string, selectedVoteLabel: string) => any;
+    sendAlbumMessage: (jid: string, media?: import("./message-builder.js").AlbumMediaSource[], contextInfo?: Record<string, unknown>) => Promise<Record<string, any>>;
+    sendStatusMention: (jid: string, content: Record<string, unknown>) => Promise<WAMessage>;
+    sendRichResponse: (jid: string, content?: any) => Promise<any>;
+    sendButtonsMessage: (jid: string, { text, footer, buttons }?: {
+        text?: string;
+        footer?: string;
+        buttons?: any[];
+    }, options?: any) => Promise<any>;
+    sendListMessage: (jid: string, { text, footer, buttonText, sections }?: {
+        text?: string;
+        footer?: string;
+        buttonText?: string;
+        sections?: any[];
+    }, options?: any) => Promise<any>;
+    sendCarouselMessage: (jid: string, { text, footer, cards }?: {
+        text?: string;
+        footer?: string;
+        cards?: any[];
+    }, options?: any) => Promise<any>;
+    forwardMessage: (jid: string, message: any, options?: any) => Promise<any>;
+    sendVCard: (jid: string, contacts: any, options?: any) => Promise<any>;
+    broadcastMessage: (jids: string[], content: any, options?: any) => Promise<{
+        jid: string;
+        ok: boolean;
+        result?: any;
+        error?: any;
+    }[]>;
+    sendRichMessage: (jid: string, ...args: any[]) => Promise<{
+        message: {
+            botForwardedMessage: {
+                message: {
+                    richResponseMessage: Record<string, unknown>;
+                };
+            };
+        };
+        messageId: string;
+    } | {
+        message: {
+            botForwardedMessage: {
+                message: {
+                    richResponseMessage: {
+                        originalRecipientMetadata?: string | undefined;
+                        contextInfo: {
+                            forwardedAiBotMessageInfo: {
+                                botJid: string;
+                            };
+                            forwardOrigin: number;
+                            botMessageSharingInfo: {
+                                botEntryPointOrigin: number;
+                                forwardingScore: number;
+                            };
+                        };
+                        unifiedResponse?: string | undefined;
+                        submessages?: unknown[] | undefined;
+                        messageType: number;
+                    };
+                };
+            };
+        };
+        messageId: any;
+    }>;
+    sendMessageMembers: (jid: string, message: any, options?: any) => Promise<string>;
+    sendTable: (jid: string, title: string, headers: string[], rows: any[][], quoted?: any, options?: any) => Promise<{
+        message: {
+            botForwardedMessage: {
+                message: {
+                    richResponseMessage: Record<string, unknown>;
+                };
+            };
+        };
+        messageId: string;
+    }>;
+    sendList: (jid: string, title: string, items: any[], quoted?: any, options?: any) => Promise<{
+        message: {
+            botForwardedMessage: {
+                message: {
+                    richResponseMessage: Record<string, unknown>;
+                };
+            };
+        };
+        messageId: string;
+    }>;
+    sendCodeBlock: (jid: string, code: string, quoted?: any, options?: any) => Promise<{
+        message: {
+            botForwardedMessage: {
+                message: {
+                    richResponseMessage: Record<string, unknown>;
+                };
+            };
+        };
+        messageId: string;
+    }>;
+    sendLatex: (jid: string, quoted: any, options?: any) => Promise<{
+        message: {
+            botForwardedMessage: {
+                message: {
+                    richResponseMessage: Record<string, unknown>;
+                };
+            };
+        };
+        messageId: string;
+    }>;
+    sendLatexImage: (jid: string, quoted: any, options: any, renderLatexToPng: any, uploadFn: any) => Promise<{
+        message: {
+            botForwardedMessage: {
+                message: {
+                    richResponseMessage: Record<string, unknown>;
+                };
+            };
+        };
+        messageId: string;
+    }>;
+    sendLatexInlineImage: (jid: string, quoted: any, options: any, renderLatexToPng: any, uploadFn: any) => Promise<{
+        message: {
+            botForwardedMessage: {
+                message: {
+                    richResponseMessage: Record<string, unknown>;
+                };
+            };
+        };
+        messageId: string;
+    }>;
+    captureUnifiedResponse: (msg: any) => import("../index.js").CapturedUnifiedResponse | null;
+    sendUnifiedResponse: (jid: string, quoted: any, captured: any, options?: any) => Promise<{
+        message: {
+            botForwardedMessage: {
+                message: {
+                    richResponseMessage: Record<string, unknown>;
+                };
+            };
+        };
+        messageId: string;
+    }>;
+    imup: import("./luxu.js").imup;
+    handleLuxuMessage: (jid: string, content: any, options?: any) => Promise<any>;
+    buildAlbumPayload: (media?: import("./message-builder.js").AlbumMediaSource[], contextInfo?: Record<string, unknown>) => {
+        expectedImageCount: number;
+        expectedVideoCount: number;
+        contextInfo: Record<string, unknown>;
+    };
+    buildAlbumChildContent: (telemetryType: "imageMessage" | "videoMessage", mediaContent: Record<string, unknown>, parentMessageKey: unknown, contextInfo?: Record<string, unknown>) => {
+        associatedChildMessage: {
+            message: {
+                [x: string]: {
+                    messageSecret: NonSharedBuffer;
+                    messageAssociation: {
+                        associationType: import("protococktail").proto.MessageAssociation.AssociationType;
+                        parentMessageKey: unknown;
+                    };
+                } | {
+                    contextInfo?: Record<string, unknown> | undefined;
+                    messageSecret?: undefined;
+                    messageAssociation?: undefined;
+                };
+                messageContextInfo: {
+                    messageSecret: NonSharedBuffer;
+                    messageAssociation: {
+                        associationType: import("protococktail").proto.MessageAssociation.AssociationType;
+                        parentMessageKey: unknown;
+                    };
+                };
+            };
+        };
+    };
+} & {
+    /** Where the socket is in its life: see `SocketStatus`. */
+    readonly status: SocketStatus;
+};
+export default makeWASocket;

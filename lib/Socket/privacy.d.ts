@@ -1,0 +1,73 @@
+/** ID query MEX untuk privacy, status/profil, akun/auth, dan operasi lain. */
+export declare const PRIVACY_MEX_IDS: {
+    readonly GET_SETTINGS: "32774292262215380";
+    readonly SET_SETTING: "26887749497493184";
+    readonly UPDATE_CONTACT_LIST: "26375158178762800";
+    readonly GET_CONTACT_LIST: "25700444246275824";
+    readonly UPDATE_TEXT_STATUS: "25863197129975892";
+    readonly GET_TEXT_STATUS_LIST: "25741205615468936";
+    readonly UPDATE_USER_STATUS: "7452341274886724";
+    readonly FETCH_USER_PICTURE: "24983561624604410";
+    readonly PROFILE_PICTURE_MUTATION: "24714239711610700";
+    readonly ACCOUNT_LOGIN: "27298465499757130";
+    readonly ACCOUNT_LOGOUT: "26863447609979190";
+    readonly MULTI_ACCOUNT_REVOKE: "25846242091639660";
+    readonly ADD_MULTI_ACCOUNT_LINK: "25502812266025190";
+    readonly ADD_TRUSTED_DEVICE: "24522952587403290";
+    readonly GET_TRUSTED_DEVICES: "25123358920671964";
+    readonly UNTRUST_TRUSTED_DEVICE: "26574930682133620";
+    readonly DELETE_TRUSTED_DEVICE: "33867503889559536";
+    readonly MOBILE_CONFIG_FETCH: "25676911271914596";
+    readonly NOTIFY_PUSH_NAME: "25900490552974544";
+    readonly CONTACT_INTEGRITY: "25924358997169496";
+    readonly BIZ_INTEGRITY: "25975613018777536";
+    readonly LINKED_PROFILES_SET: "25013968611531010";
+    readonly LINKED_PROFILES_REMOVE: "24537675509265524";
+    readonly LINKED_PROFILES_UPDATE: "24876967165297616";
+    readonly MIGRATE_BLOCKLIST_LID: "25028600226770430";
+    readonly QR_CODE_SCAN: "26287165600869744";
+};
+export type PrivacyMexQuery = (variables: Record<string, unknown>, queryId: string, dataPath: string) => Promise<any>;
+export type PrivacyFeature = 'LAST_SEEN' | 'ONLINE' | 'PROFILE_PHOTO' | 'STATUS' | 'READ_RECEIPTS' | 'GROUPS' | 'CALLS' | 'SCREENSHOT' | 'LIVE_LOCATION' | (string & {});
+export type PrivacySetting = 'ALL' | 'CONTACTS' | 'CONTACT_BLACKLIST' | 'NONE' | (string & {});
+export type LinkedProfileInput = {
+    type: string;
+    vid?: string;
+    username?: string;
+};
+export type PrivacySocket<T = any> = T & {
+    getPrivacySettings: (jid: string, features?: string[] | null) => Promise<any>;
+    setPrivacySetting: (feature: PrivacyFeature, setting: PrivacySetting) => Promise<any>;
+    updatePrivacyContactList: (feature: PrivacyFeature, setting: PrivacySetting, jids: string[]) => Promise<any>;
+    getPrivacyContactList: (feature: PrivacyFeature, setting: PrivacySetting) => Promise<any>;
+    updateTextStatus: (text: string, emoji?: string | null) => Promise<any>;
+    getTextStatusList: (jids: string[], lastUpdateTime?: number | string | null) => Promise<any>;
+    updateUserStatus: (status: string) => Promise<any>;
+    fetchUserPictureInfo: (jid: string) => Promise<any>;
+    setProfilePictureMex: (imageBase64: string, type?: string) => Promise<any>;
+    accountLogin: (phoneNumber: string) => Promise<any>;
+    accountLogout: (phoneNumber: string, enabledBiometric?: boolean) => Promise<any>;
+    addMultiAccountLink: (phoneNumber: string) => Promise<any>;
+    addTrustedDevice: (deviceId: string, deviceName: string) => Promise<any>;
+    getTrustedDevices: () => Promise<any>;
+    untrustTrustedDevice: (deviceId: string, reason?: string) => Promise<any>;
+    deleteTrustedDevice: (deviceId: string) => Promise<any>;
+    revokeMultiAccount: (accountJid: string) => Promise<any>;
+    fetchMobileConfig: (apiVersion?: number, epRefreshId?: number, flags?: string) => Promise<any>;
+    notifyPushName: (groupJid: string, participants: {
+        jid: string;
+        pushName: string;
+    }[]) => Promise<any>;
+    contactIntegrityQuery: (jids: string[], useCase?: string) => Promise<any>;
+    bizIntegrityQuery: (jids: string[]) => Promise<any>;
+    linkedProfilesSet: (profiles: LinkedProfileInput[]) => Promise<any>;
+    linkedProfilesRemove: (types: string[]) => Promise<any>;
+    linkedProfilesUpdate: (profiles: {
+        type: string;
+        showOnProfile: boolean;
+    }[]) => Promise<any>;
+    migrateBlocklistLid: (jids: string[], dhash?: string, dirtyAck?: boolean) => Promise<any>;
+    qrCodeScan: (qrData: string) => Promise<any>;
+    PRIVACY_MEX_IDS: typeof PRIVACY_MEX_IDS;
+};
+export declare const makePrivacySocket: <T extends object>(sock: T) => T & PrivacySocket<T>;
