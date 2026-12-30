@@ -1,7 +1,7 @@
 {
-  "name": "baileys-zhaher",
+  "name": "baileys",
   "type": "module",
-  "version": "7.3.1-zhaher.3",
+  "version": "7.3.1",
   "description": "Fork Baileys milik Zhaher, dibangun di atas WhiskeySockets/Baileys v7.3.1 (TypeScript). Fitur: noSelfSync, autoFollowChannel, custom pairing code 8 karakter, fetchLatestWAWebVersion, aiLabel, sender helpers, serta layer privacy, interop, message builder, passkey, username/LID, GraphQL, rich message, sticker utils, dan luxu/imup.",
   "keywords": [
     "baileys",
@@ -68,11 +68,21 @@
     "sharp": "*"
   },
   "peerDependenciesMeta": {
-    "audio-decode": { "optional": true },
-    "better-sqlite3": { "optional": true },
-    "jimp": { "optional": true },
-    "link-preview-js": { "optional": true },
-    "sharp": { "optional": true }
+    "audio-decode": {
+      "optional": true
+    },
+    "better-sqlite3": {
+      "optional": true
+    },
+    "jimp": {
+      "optional": true
+    },
+    "link-preview-js": {
+      "optional": true
+    },
+    "sharp": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=20.0.0"
