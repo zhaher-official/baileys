@@ -12,12 +12,12 @@ No browser needed. Runs on Node.js 20+, ESM only.
 ## Why this fork
 
 - **Everything from upstream works.** All original Baileys APIs, events, and stores are still there.
-- **Extra helpers on the socket.** Sending text, images, buttons, and more without extra boilerplate.
+- **Extra helpers on the socket.** Sending text, images, videos, audio, documents, locations, polls, quizzes, and buttons without boilerplate.
 - **Newer WhatsApp features.** LID users, usernames, privacy and status settings, newsletters, passkeys, interop, and rich interactive messages.
 - **Silent send option.** `noSelfSync` lets you send a private message without syncing it to your other linked devices.
 - **Stable pairing.** Pairing codes work with random or custom 8-character codes, with reconnect handling.
 - **Typed.** Full TypeScript source and `.d.ts` files in `lib/` for autocomplete and type checking.
-- **Tested.** Automated test suite included in `src/__tests__`.
+- **Tested.** Automated test suite included in `src/__tests__` (66+ tests, no real WhatsApp account needed).
 
 ---
 
@@ -100,7 +100,52 @@ start()
 
 ## Sending messages
 
-### Text, media, and quick helpers
+### `sendMessage` vs `relayMessage`
+
+Both are supported and are the core send APIs from Baileys.
+
+**`sock.sendMessage(jid, content, options)`** is the normal way to send a message. You pass a content object (text, image, video, document, audio, stickers, polls, buttons, albums, and so on) and Baileys builds the correct WhatsApp protocol message, uploads media when needed, and handles encryption and device fan-out.
+
+```js
+await sock.sendMessage(jid, { text: 'Hello' })
+await sock.sendMessage(jid, { image: { url: 'https://example.com/a.jpg' }, caption: 'Photo' })
+await sock.sendMessage(jid, { poll: { name: 'Lunch?', values: ['Yes', 'No'] } })
+```
+
+Useful options for `sendMessage`:
+
+| Option | Description |
+|---|---|
+| `quoted` | Reply to a message object. |
+| `noSelfSync` | Do not sync private messages to your own linked devices. |
+| `messageId` | Force a specific message ID. |
+| `useCachedGroupMetadata` | Use cached group metadata for faster group sends. |
+| `statusJidList` | Extra JIDs to receive a status broadcast. |
+| `additionalNodes` | Add raw nodes to the message stanza. |
+| `ephemeralExpiration` | Override disappearing-message timer. |
+
+**`sock.relayMessage(jid, message, options)`** sends a raw protocol message object directly. Use it when you already have the exact WhatsApp message structure, for example custom interactive messages, protocol messages, or content built by the message builder.
+
+```js
+await sock.relayMessage(jid, {
+  conversation: 'Hello from relay'
+}, { messageId: 'XYZ', noSelfSync: true })
+
+await sock.relayMessage(jid, {
+  reactionMessage: {
+    key: { remoteJid: jid, id: 'MSG_ID', fromMe: false },
+    text: '🔥'
+  }
+}, {})
+```
+
+Notes:
+
+- `relayMessage` skips the content-to-protocol conversion step. The message you pass must already be in the protocol format expected by WhatsApp.
+- Both `sendMessage` and `relayMessage` accept `noSelfSync: true` for private chats.
+- If a relay message fails validation for a private chat with no active recipient devices, Baileys throws a `421` error instead of failing silently.
+
+### Text and media
 
 ```js
 await sock.sendMessage(jid, { text: 'Hello' })
@@ -110,16 +155,28 @@ await sock.sendMessage(jid, { document: { url: '...' }, fileName: 'file.pdf', mi
 await sock.sendMessage(jid, { audio: { url: '...' }, mimetype: 'audio/mp4' })
 ```
 
-Socket helpers also exist for common cases, such as `sendText`, `sendImage`, `sendButton`, and `fetchChannelMetadata`.
+### Quick socket helpers
+
+Shortcuts that wrap `sendMessage`:
+
+- `sock.sendText(jid, text, options, quoted)`
+- `sock.sendImage(jid, image, caption, options, quoted)`
+- `sock.sendVideo(jid, video, caption, options, quoted)`
+- `sock.sendAudio(jid, audio, options, quoted)`
+- `sock.sendDocument(jid, document, fileName, caption, options, quoted)`
+- `sock.sendLocation(jid, name, lon, lat, url, address, options, quoted)`
+- `sock.sendPoll(jid, name, pollVote, multiSelect, options, quoted)`
+- `sock.sendQuiz(jid, name, pollVote, answer, options, quoted)`
+- `sock.sendPtv(jid, ptv, options, quoted)`
+- `sock.sendButton(...)` and `sock.fetchChannelMetadata(...)`
 
 ### Reply, forward, and edit
-
-Use the standard Baileys API with `quoted`:
 
 ```js
 await sock.sendMessage(jid, { text: 'Replying to you' }, { quoted: m })
 await sock.sendMessage(jid, { forward: m, force: true })
 await sock.sendMessage(jid, { text: 'New text', edit: m.key })
+await sock.sendMessage(jid, { delete: m.key })
 ```
 
 ### `noSelfSync`
@@ -166,22 +223,30 @@ Other message types include `albumMessage`, `eventMessage`, `pollResultMessage`,
 
 ### Privacy, status, and profile
 
-- Get and update privacy settings, contact lists, text status, user status, and profile picture.
-- Fetch and manage trusted devices, linked profiles, and multi-account links.
+- Get and update privacy settings: `updateLastSeenPrivacy`, `updateOnlinePrivacy`, `updateProfilePicturePrivacy`, `updateStatusPrivacy`, `updateReadReceiptsPrivacy`, `updateCallPrivacy`, `updateGroupsAddPrivacy`, and more.
+- Short aliases: `setLastSeenPrivacy`, `setOnlinePrivacy`, `setProfilePicturePrivacy`, `setStatusPrivacy`, `setReadReceiptsPrivacy`, `setCallAddPrivacy`, `setGroupsAddPrivacy`.
+- Contact lists, text status, user status, profile picture, trusted devices, linked profiles, and multi-account links.
+
+### Blocklist shortcuts
+
+- `sock.blockContact(jid)`
+- `sock.unblockContact(jid)`
+- `sock.updateBlockStatus(jid, 'block' | 'unblock')`
 
 ### Newsletters and channels
 
 - Follow, unfollow, create, update, mute, and fetch metadata or messages for newsletters.
+- `newsletterReactionMode`, `newsletterFetchUpdates`, `newsletterReactMessage`, and `extractNewsletterMetadata`.
 - Automatic channel follow can be configured in the socket config or through the `AUTO_FOLLOW_CHANNELS` environment variable.
 
 ### Usernames and LID
 
 - Check, set, remove, and resolve WhatsApp usernames.
-- Resolve phone numbers and LID JIDs in both directions.
+- Resolve phone numbers and LID JIDs in both directions with `toPn`, `toLid`, and `pnFromLIDUSync`, exposed on the socket.
 
 ### Groups and communities
 
-- Full group management: participants, invites, settings, ephemeral messages, history sharing, and admin reports.
+- Full group management: participants, invites, settings, ephemeral messages, `groupToggleHistory`, history sharing, and admin reports.
 - Community creation, linking, participants, requests, and settings.
 
 ### Interop
@@ -198,15 +263,21 @@ Other message types include `albumMessage`, `eventMessage`, `pollResultMessage`,
 - Business catalog, products, collections, orders, and business profiles.
 - GraphQL queries for WhatsApp Web features.
 
+### USync protocols
+
+- Contact, device, status, disappearing mode, username, bot profile, and LID protocols.
+- Business, feature, picture, sidelist, and text status protocols with `USYNC_FEATURES` support.
+
 ### Media and sticker utilities
 
 - Convert images, videos, and audio to WhatsApp-ready formats.
 - Create WebP stickers with EXIF metadata.
 - Generate tray icons and detect video buffers.
 
-### Misc helpers
+### Utility exports
 
 - `fetchLatestWaWebVersion()` to get the current WhatsApp Web version.
+- `wMexQuery`, `waMessageID`, `waLabelAssociationKey`, `generateAndroMessageID`, `generateIOSMessageID`, `ObjectRepository`, `resolveStickerBuffer`, `getBinaryNodeFilter`, `isInteropUser`, `setBotMessageSecret`, `buildZipArchive`.
 - Message builder for forwarded content, vCards, polls, albums, and buttons.
 - `aiLabel` option to show the AI bot label on private messages.
 
