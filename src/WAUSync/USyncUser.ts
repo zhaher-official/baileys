@@ -6,6 +6,10 @@ export class USyncUser {
 	usernameKey?: string
 	type?: string
 	personaId?: string
+	pictureId?: string | null
+	verifiedNameSerial?: string
+	businessProfileTag?: string
+	sidelistDelete?: boolean
 
 	withId(id: string) {
 		this.id = id
@@ -39,6 +43,26 @@ export class USyncUser {
 
 	withPersonaId(personaId: string) {
 		this.personaId = personaId
+		return this
+	}
+
+	withPictureId(pictureId: string | null) {
+		this.pictureId = pictureId
+		return this
+	}
+
+	withVerifiedNameSerial(serial: string) {
+		this.verifiedNameSerial = serial
+		return this
+	}
+
+	withBusinessProfileTag(tag: string) {
+		this.businessProfileTag = tag
+		return this
+	}
+
+	withSidelistDelete(del = true) {
+		this.sidelistDelete = del
 		return this
 	}
 }

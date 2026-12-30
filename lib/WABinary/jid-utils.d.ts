@@ -42,6 +42,8 @@ export declare const isJidNewsletter: (jid: string | undefined) => boolean | und
 export declare const isHostedPnUser: (jid: string | undefined) => boolean | undefined;
 /** is the jid a hosted LID */
 export declare const isHostedLidUser: (jid: string | undefined) => boolean | undefined;
+/** is the jid an interop user */
+export declare const isInteropUser: (jid: string | undefined) => boolean;
 export declare const isJidBot: (jid: string | undefined) => boolean | "" | undefined;
 export declare const jidNormalizedUser: (jid: string | undefined) => string;
 export declare const transferDevice: (fromJid: string, toJid: string) => string;

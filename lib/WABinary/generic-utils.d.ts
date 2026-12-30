@@ -10,5 +10,7 @@ export declare const assertNodeErrorFree: (node: BinaryNode) => void;
 export declare const reduceBinaryNodeToDictionary: (node: BinaryNode, tag: string) => {
     [_: string]: string;
 };
+/** True when any additional node marks rich content (native flow, interactive, buttons, list, hsm, biz, bot). */
+export declare const getBinaryNodeFilter: (node: BinaryNode[] | undefined) => boolean;
 export declare const getBinaryNodeMessages: ({ content }: BinaryNode) => proto.WebMessageInfo[];
 export declare function binaryNodeToString(node: BinaryNode | BinaryNode['content'], i?: number): string;

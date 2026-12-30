@@ -4,9 +4,95 @@ import type { NewsletterMetadata, NewsletterUpdate } from '../Types'
 import { QueryIds, XWAPaths } from '../Types'
 import { generateMessageIDV2 } from '../Utils/generics'
 import { generateProfilePicture } from '../Utils/messages-media'
-import { getBinaryNodeChild } from '../WABinary'
+import {
+	type BinaryNode,
+	getAllBinaryNodeChildren,
+	getBinaryNodeChild,
+	getBinaryNodeChildren,
+	S_WHATSAPP_NET
+} from '../WABinary'
 import { makeGroupsSocket } from './groups'
 import { executeWMexQuery as genericExecuteWMexQuery } from './mex'
+
+/** Query id MEX WAWebNewsletterJobMutation (update metadata/settings channel). */
+export const NEWSLETTER_JOB_MUTATION_QUERY_ID = '7150902998257522'
+
+export type NewsletterFetchedUpdate = {
+	server_id?: string
+	views: number
+	reactions: Array<{ count: number; code?: string }>
+}
+
+export interface ExtractedNewsletterMetadata {
+	id: string
+	state?: string
+	creation_time: number
+	name: string
+	nameTime: number
+	description?: string
+	descriptionTime?: number
+	invite?: string
+	handle?: string | null
+	picture: string | null
+	preview: string | null
+	reaction_codes?: string
+	subscribers: number
+	verification?: 'VERIFIED' | 'UNVERIFIED'
+	viewer_metadata?: NewsletterCreateResponse['viewer_metadata'] | null
+}
+
+/** Parse `<message_updates><messages>` dari respons fetch updates channel. */
+export const parseNewsletterUpdates = (node: BinaryNode): NewsletterFetchedUpdate[] => {
+	const parent = getBinaryNodeChild(node, 'message_updates')
+	const child = getBinaryNodeChild(parent, 'messages')
+	if (!child) return []
+
+	return getAllBinaryNodeChildren(child).map(messageNode => {
+		messageNode.attrs.from = child.attrs.jid ?? ''
+		const views = parseInt(getBinaryNodeChild(messageNode, 'views_count')?.attrs?.count || '0', 10)
+		const reactionNode = getBinaryNodeChild(messageNode, 'reactions')
+		const reactions = getBinaryNodeChildren(reactionNode, 'reaction').map(({ attrs }) => ({
+			count: +attrs.count!,
+			code: attrs.code
+		}))
+
+		return {
+			server_id: messageNode.attrs.server_id,
+			views,
+			reactions
+		}
+	})
+}
+
+/** Ambil metadata channel dari node IQ result (create atau fetch metadata). */
+export const extractNewsletterMetadata = (node: BinaryNode, isCreate = false): ExtractedNewsletterMetadata => {
+	const result = getBinaryNodeChild(node, 'result')?.content?.toString()
+	const metadataPath = JSON.parse(result || '{}').data?.[
+		isCreate ? XWAPaths.xwa2_newsletter_create : XWAPaths.xwa2_newsletter_metadata
+	]
+	if (!metadataPath) {
+		throw new Boom('Invalid newsletter metadata response', { statusCode: 400, data: node })
+	}
+
+	const thread = metadataPath.thread_metadata
+	return {
+		id: metadataPath.id,
+		state: metadataPath.state?.type,
+		creation_time: +thread.creation_time,
+		name: thread.name.text,
+		nameTime: +thread.name.update_time,
+		description: thread.description?.text,
+		descriptionTime: thread.description ? +thread.description.update_time : undefined,
+		invite: thread.invite,
+		handle: thread.handle,
+		picture: thread.picture?.direct_path || null,
+		preview: thread.preview?.direct_path || null,
+		reaction_codes: thread.settings?.reaction_codes?.value,
+		subscribers: +thread.subscribers_count,
+		verification: thread.verification,
+		viewer_metadata: metadataPath.viewer_metadata
+	}
+}
 
 const parseNewsletterCreateResponse = (response: NewsletterCreateResponse | null): NewsletterMetadata => {
 	if (!response?.id) {
@@ -69,6 +155,36 @@ export const makeNewsletterSocket = (config: SocketConfig) => {
 		}
 		return executeWMexQuery(variables, QueryIds.UPDATE_METADATA, 'xwa2_newsletter_update')
 	}
+
+	const newsletterQuery = (jid: string, type: 'get' | 'set', content: BinaryNode[]) =>
+		query({
+			tag: 'iq',
+			attrs: {
+				id: generateMessageTag(),
+				type,
+				xmlns: 'newsletter',
+				to: jid
+			},
+			content
+		})
+
+	const newsletterWMexQuery = (jid: string, queryId: string, content: Record<string, unknown> = {}) =>
+		query({
+			tag: 'iq',
+			attrs: {
+				id: generateMessageTag(),
+				type: 'get',
+				xmlns: 'w:mex',
+				to: S_WHATSAPP_NET
+			},
+			content: [
+				{
+					tag: 'query',
+					attrs: { query_id: queryId },
+					content: Buffer.from(JSON.stringify({ variables: { newsletter_id: jid, ...content } }), 'utf-8')
+				}
+			]
+		})
 
 	return {
 		...sock,
@@ -215,6 +331,37 @@ export const makeNewsletterSocket = (config: SocketConfig) => {
 			const liveUpdatesNode = getBinaryNodeChild(result, 'live_updates')
 			const duration = liveUpdatesNode?.attrs?.duration
 			return duration ? { duration: duration } : null
+		},
+
+		newsletterReactionMode: async (jid: string, mode: string): Promise<void> => {
+			await newsletterWMexQuery(jid, NEWSLETTER_JOB_MUTATION_QUERY_ID, {
+				updates: {
+					settings: {
+						reaction_codes: {
+							value: mode
+						}
+					}
+				}
+			})
+		},
+
+		newsletterFetchUpdates: async (
+			jid: string,
+			count: number,
+			after?: number,
+			since?: number
+		): Promise<NewsletterFetchedUpdate[]> => {
+			const result = await newsletterQuery(jid, 'get', [
+				{
+					tag: 'message_updates',
+					attrs: {
+						count: count.toString(),
+						after: after?.toString() || '100',
+						since: since?.toString() || '0'
+					}
+				}
+			])
+			return parseNewsletterUpdates(result)
 		},
 
 		newsletterAdminCount: async (jid: string): Promise<number> => {

@@ -97,6 +97,8 @@ export declare const makeMessagesSocket: (config: SocketConfig, pendingMessageAc
     subscribeNewsletterUpdates: (jid: string) => Promise<{
         duration: string;
     } | null>;
+    newsletterReactionMode: (jid: string, mode: string) => Promise<void>;
+    newsletterFetchUpdates: (jid: string, count: number, after?: number, since?: number) => Promise<import("./newsletter.js").NewsletterFetchedUpdate[]>;
     newsletterAdminCount: (jid: string) => Promise<number>;
     newsletterChangeOwner: (jid: string, newOwnerJid: string) => Promise<void>;
     newsletterDemote: (jid: string, userJid: string) => Promise<void>;
@@ -133,6 +135,7 @@ export declare const makeMessagesSocket: (config: SocketConfig, pendingMessageAc
     groupReportMessageToAdmins: (jid: string, messageId: string) => Promise<void>;
     groupMemberShareHistoryMode: (jid: string, mode: "admin_share" | "all_member_share") => Promise<void>;
     groupJoinApprovalMode: (jid: string, mode: "on" | "off") => Promise<void>;
+    groupToggleHistory: (jid: string, enable?: boolean) => Promise<BinaryNode>;
     groupFetchAllParticipating: () => Promise<{
         [_: string]: import("../index.js").GroupMetadata;
     }>;
@@ -192,6 +195,15 @@ export declare const makeMessagesSocket: (config: SocketConfig, pendingMessageAc
     updateStatusPrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
     updateReadReceiptsPrivacy: (value: import("../index.js").WAReadReceiptsValue) => Promise<void>;
     updateGroupsAddPrivacy: (value: import("../index.js").WAPrivacyGroupAddValue) => Promise<void>;
+    blockContact: (jid: string) => Promise<void>;
+    unblockContact: (jid: string) => Promise<void>;
+    setCallAddPrivacy: (value: import("../index.js").WAPrivacyCallValue) => Promise<void>;
+    setLastSeenPrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    setOnlinePrivacy: (value: import("../index.js").WAPrivacyOnlineValue) => Promise<void>;
+    setProfilePicturePrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    setStatusPrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    setReadReceiptsPrivacy: (value: import("../index.js").WAReadReceiptsValue) => Promise<void>;
+    setGroupsAddPrivacy: (value: import("../index.js").WAPrivacyGroupAddValue) => Promise<void>;
     updateDefaultDisappearingMode: (duration: number) => Promise<void>;
     getBusinessProfile: (jid: string) => Promise<import("../index.js").WABusinessProfile | void>;
     resyncAppState: (collections: readonly ("critical_unblock_low" | "regular_high" | "regular_low" | "critical_block" | "regular")[], isInitialSync: boolean) => Promise<void>;
@@ -260,8 +272,12 @@ export declare const makeMessagesSocket: (config: SocketConfig, pendingMessageAc
     executeUSyncQuery: (usyncQuery: USyncQuery) => Promise<import("../index.js").USyncQueryResult | undefined>;
     onWhatsApp: (...phoneNumber: string[]) => Promise<{
         jid: string;
+        lid: string | undefined;
         exists: boolean;
     }[] | undefined>;
+    toPn: (jid: string) => Promise<string | null>;
+    toLid: (jid: string) => Promise<string | null>;
+    pnFromLIDUSync: (jids: string[]) => Promise<import("../index.js").LIDMapping[] | undefined>;
     fetchAccountReachoutTimelock: () => Promise<import("../index.js").ReachoutTimelockState>;
     fetchNewChatMessageCap: () => Promise<import("../index.js").NewChatMessageCapInfo>;
 };

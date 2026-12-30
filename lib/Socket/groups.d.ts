@@ -2,6 +2,9 @@ import { Boom } from '@hapi/boom';
 import { proto } from 'protococktail';
 import type { GroupAdminReport, GroupCreateOptions, GroupMetadata, ParticipantAction, SocketConfig, WAMessageKey } from '../Types/index.js';
 import { type BinaryNode } from '../WABinary/index.js';
+/** Query id MEX untuk mengubah pengaturan "share group history to new members". */
+export declare const GROUP_TOGGLE_HISTORY_QUERY_ID = "24688994337458819";
+export declare const buildGroupToggleHistoryNode: (jid: string, enable?: boolean) => BinaryNode;
 export declare const makeGroupsSocket: (config: SocketConfig) => {
     groupMetadata: (jid: string) => Promise<GroupMetadata>;
     groupCreate: (subject: string, participants: string[], options?: GroupCreateOptions) => Promise<GroupMetadata>;
@@ -52,6 +55,8 @@ export declare const makeGroupsSocket: (config: SocketConfig) => {
      */
     groupMemberShareHistoryMode: (jid: string, mode: "admin_share" | "all_member_share") => Promise<void>;
     groupJoinApprovalMode: (jid: string, mode: "on" | "off") => Promise<void>;
+    /** Izinkan/tolak anggota baru melihat riwayat chat grup (MEX w:mex). */
+    groupToggleHistory: (jid: string, enable?: boolean) => Promise<BinaryNode>;
     groupFetchAllParticipating: () => Promise<{
         [_: string]: GroupMetadata;
     }>;
@@ -114,6 +119,15 @@ export declare const makeGroupsSocket: (config: SocketConfig) => {
     updateStatusPrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
     updateReadReceiptsPrivacy: (value: import("../index.js").WAReadReceiptsValue) => Promise<void>;
     updateGroupsAddPrivacy: (value: import("../index.js").WAPrivacyGroupAddValue) => Promise<void>;
+    blockContact: (jid: string) => Promise<void>;
+    unblockContact: (jid: string) => Promise<void>;
+    setCallAddPrivacy: (value: import("../index.js").WAPrivacyCallValue) => Promise<void>;
+    setLastSeenPrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    setOnlinePrivacy: (value: import("../index.js").WAPrivacyOnlineValue) => Promise<void>;
+    setProfilePicturePrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    setStatusPrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    setReadReceiptsPrivacy: (value: import("../index.js").WAReadReceiptsValue) => Promise<void>;
+    setGroupsAddPrivacy: (value: import("../index.js").WAPrivacyGroupAddValue) => Promise<void>;
     updateDefaultDisappearingMode: (duration: number) => Promise<void>;
     getBusinessProfile: (jid: string) => Promise<import("../index.js").WABusinessProfile | void>;
     resyncAppState: (collections: readonly ("critical_unblock_low" | "regular_high" | "regular_low" | "critical_block" | "regular")[], isInitialSync: boolean) => Promise<void>;
@@ -184,8 +198,12 @@ export declare const makeGroupsSocket: (config: SocketConfig) => {
     executeUSyncQuery: (usyncQuery: import("../index.js").USyncQuery) => Promise<import("../index.js").USyncQueryResult | undefined>;
     onWhatsApp: (...phoneNumber: string[]) => Promise<{
         jid: string;
+        lid: string | undefined;
         exists: boolean;
     }[] | undefined>;
+    toPn: (jid: string) => Promise<string | null>;
+    toLid: (jid: string) => Promise<string | null>;
+    pnFromLIDUSync: (jids: string[]) => Promise<import("../index.js").LIDMapping[] | undefined>;
     fetchAccountReachoutTimelock: () => Promise<import("../index.js").ReachoutTimelockState>;
     fetchNewChatMessageCap: () => Promise<import("../index.js").NewChatMessageCapInfo>;
 };

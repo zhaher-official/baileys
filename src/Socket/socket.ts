@@ -501,7 +501,9 @@ export const makeSocket = (config: SocketConfig) => {
 		const results = await executeUSyncQuery(usyncQuery)
 
 		if (results) {
-			return results.list.filter(a => !!a.contact).map(({ contact, id }) => ({ jid: id, exists: contact as boolean }))
+			return results.list
+				.filter(a => !!a.contact)
+				.map(({ contact, id, lid }) => ({ jid: id, lid: lid as string | undefined, exists: contact as boolean }))
 		}
 	}
 
@@ -528,6 +530,18 @@ export const makeSocket = (config: SocketConfig) => {
 		}
 
 		return []
+	}
+
+	/** LID JID → PN JID (or null when no mapping is returned). */
+	const toPn = async (jid: string): Promise<string | null> => {
+		const results = await pnFromLIDUSync([jid])
+		return results?.[0]?.pn ?? null
+	}
+
+	/** Phone/PN JID → LID JID (or null when no mapping is returned). */
+	const toLid = async (jid: string): Promise<string | null> => {
+		const results = await onWhatsApp(jid)
+		return results?.[0]?.lid ?? null
 	}
 
 	const ev = makeEventBuffer(logger)
@@ -1889,6 +1903,9 @@ export const makeSocket = (config: SocketConfig) => {
 		sendWAMBuffer,
 		executeUSyncQuery,
 		onWhatsApp,
+		toPn,
+		toLid,
+		pnFromLIDUSync,
 		fetchAccountReachoutTimelock,
 		fetchNewChatMessageCap
 	}

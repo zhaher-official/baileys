@@ -214,6 +214,15 @@ export const generateMessageIDV2 = (userId?: string): string => {
 // generate a random ID to attach to a message
 export const generateMessageID = () => '3EB0' + randomBytes(18).toString('hex').toUpperCase()
 
+/** iOS-style message id: 3A prefix + 19 random hex chars, 21 chars total. */
+export const generateIOSMessageID = (): string => {
+	const prefix = '3A'
+	return (prefix + randomBytes(10).toString('hex')).toUpperCase().substring(0, 21)
+}
+
+/** Android-style message id: 21 random hex chars. */
+export const generateAndroMessageID = (): string => randomBytes(16).toString('hex').toUpperCase().substring(0, 21)
+
 type WaitForUpdate<U> = (check: (update: U) => Promise<boolean | undefined>, timeoutMs?: number) => Promise<void>
 
 export function bindWaitForEvent<T extends keyof CoreEventMap>(

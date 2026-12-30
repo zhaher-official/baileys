@@ -2,7 +2,7 @@ import { Boom } from '@hapi/boom'
 import type { BinaryNode } from '../WABinary'
 import { getBinaryNodeChild, S_WHATSAPP_NET } from '../WABinary'
 
-const wMexQuery = (
+export const wMexQuery = (
 	variables: Record<string, unknown>,
 	queryId: string,
 	query: (node: BinaryNode) => Promise<BinaryNode>,

@@ -3,10 +3,15 @@ import { type BinaryNode, getBinaryNodeChild } from '../WABinary'
 import { USyncBotProfileProtocol } from './Protocols/UsyncBotProfileProtocol'
 import { USyncLIDProtocol } from './Protocols/UsyncLIDProtocol'
 import {
+	USyncBusinessProtocol,
 	USyncContactProtocol,
 	USyncDeviceProtocol,
 	USyncDisappearingModeProtocol,
+	USyncFeatureProtocol,
+	USyncPictureProtocol,
+	USyncSidelistProtocol,
 	USyncStatusProtocol,
+	USyncTextStatusProtocol,
 	USyncUsernameProtocol
 } from './Protocols'
 import { USyncUser } from './USyncUser'
@@ -65,40 +70,42 @@ export class USyncQuery {
 
 		const usyncNode = getBinaryNodeChild(result, 'usync')
 
-		//TODO: implement error backoff, refresh etc.
-		//TODO: see if there are any errors in the result node
-		//const resultNode = getBinaryNodeChild(usyncNode, 'result')
-
-		const listNode = usyncNode ? getBinaryNodeChild(usyncNode, 'list') : undefined
-
-		if (listNode?.content && Array.isArray(listNode.content)) {
-			queryResult.list = listNode.content.reduce((acc: USyncQueryResultList[], node) => {
+		const parseUserNodes = (nodes: BinaryNode[]): USyncQueryResultList[] =>
+			nodes.reduce((acc: USyncQueryResultList[], node) => {
 				const id = node?.attrs.jid
 				if (id) {
 					const data = Array.isArray(node?.content)
-						? Object.fromEntries(
+						? (Object.fromEntries(
 								node.content
 									.map(content => {
 										const protocol = content.tag
 										const parser = protocolMap[protocol]
-										if (parser) {
+										if (!parser) return [protocol, null]
+										try {
 											return [protocol, parser(content)]
-										} else {
+										} catch {
 											return [protocol, null]
 										}
 									})
 									.filter(([, b]) => b !== null) as [string, unknown][]
-							)
+							) as Record<string, unknown>)
 						: {}
 					acc.push({ ...data, id })
 				}
 
 				return acc
 			}, [])
+
+		const listNode = usyncNode ? getBinaryNodeChild(usyncNode, 'list') : undefined
+		if (listNode?.content && Array.isArray(listNode.content)) {
+			queryResult.list = parseUserNodes(listNode.content)
 		}
 
-		//TODO: implement side list
-		//const sideListNode = getBinaryNodeChild(usyncNode, 'side_list')
+		const sideListNode = usyncNode ? getBinaryNodeChild(usyncNode, 'side_list') : undefined
+		if (sideListNode?.content && Array.isArray(sideListNode.content)) {
+			queryResult.sideList = parseUserNodes(sideListNode.content)
+		}
+
 		return queryResult
 	}
 
@@ -134,6 +141,31 @@ export class USyncQuery {
 
 	withUsernameProtocol() {
 		this.protocols.push(new USyncUsernameProtocol())
+		return this
+	}
+
+	withBusinessProtocol(profileVersion?: string) {
+		this.protocols.push(new USyncBusinessProtocol(profileVersion))
+		return this
+	}
+
+	withPictureProtocol(type?: 'image' | 'preview') {
+		this.protocols.push(new USyncPictureProtocol(type))
+		return this
+	}
+
+	withTextStatusProtocol() {
+		this.protocols.push(new USyncTextStatusProtocol())
+		return this
+	}
+
+	withSidelistProtocol(useLidAddressing?: boolean) {
+		this.protocols.push(new USyncSidelistProtocol(useLidAddressing))
+		return this
+	}
+
+	withFeatureProtocol(features?: string[]) {
+		this.protocols.push(new USyncFeatureProtocol(features))
 		return this
 	}
 }

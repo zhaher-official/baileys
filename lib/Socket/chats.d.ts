@@ -71,6 +71,15 @@ export declare const makeChatsSocket: (config: SocketConfig) => {
     updateStatusPrivacy: (value: WAPrivacyValue) => Promise<void>;
     updateReadReceiptsPrivacy: (value: WAReadReceiptsValue) => Promise<void>;
     updateGroupsAddPrivacy: (value: WAPrivacyGroupAddValue) => Promise<void>;
+    blockContact: (jid: string) => Promise<void>;
+    unblockContact: (jid: string) => Promise<void>;
+    setCallAddPrivacy: (value: WAPrivacyCallValue) => Promise<void>;
+    setLastSeenPrivacy: (value: WAPrivacyValue) => Promise<void>;
+    setOnlinePrivacy: (value: WAPrivacyOnlineValue) => Promise<void>;
+    setProfilePicturePrivacy: (value: WAPrivacyValue) => Promise<void>;
+    setStatusPrivacy: (value: WAPrivacyValue) => Promise<void>;
+    setReadReceiptsPrivacy: (value: WAReadReceiptsValue) => Promise<void>;
+    setGroupsAddPrivacy: (value: WAPrivacyGroupAddValue) => Promise<void>;
     updateDefaultDisappearingMode: (duration: number) => Promise<void>;
     getBusinessProfile: (jid: string) => Promise<WABusinessProfile | void>;
     resyncAppState: (collections: readonly ("critical_unblock_low" | "regular_high" | "regular_low" | "critical_block" | "regular")[], isInitialSync: boolean) => Promise<void>;
@@ -141,8 +150,12 @@ export declare const makeChatsSocket: (config: SocketConfig) => {
     executeUSyncQuery: (usyncQuery: USyncQuery) => Promise<import("../index.js").USyncQueryResult | undefined>;
     onWhatsApp: (...phoneNumber: string[]) => Promise<{
         jid: string;
+        lid: string | undefined;
         exists: boolean;
     }[] | undefined>;
+    toPn: (jid: string) => Promise<string | null>;
+    toLid: (jid: string) => Promise<string | null>;
+    pnFromLIDUSync: (jids: string[]) => Promise<import("../index.js").LIDMapping[] | undefined>;
     fetchAccountReachoutTimelock: () => Promise<import("../index.js").ReachoutTimelockState>;
     fetchNewChatMessageCap: () => Promise<import("../index.js").NewChatMessageCapInfo>;
 };

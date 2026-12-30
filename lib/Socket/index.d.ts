@@ -1,7 +1,14 @@
-import type { MiscMessageGenerationOptions, ReplyButton, SocketStatus, UserFacingSocketConfig, WAMediaUpload, WAMessage } from '../Types/index.js';
+import type { AnyMessageContent, MiscMessageGenerationOptions, ReplyButton, SocketStatus, UserFacingSocketConfig, WAMediaUpload, WAMessage } from '../Types/index.js';
 declare const makeWASocket: (config: UserFacingSocketConfig) => {
-    sendText: (jid: string, text: string, options?: MiscMessageGenerationOptions) => Promise<WAMessage | undefined>;
-    sendImage: (jid: string, image: WAMediaUpload, caption?: string, options?: MiscMessageGenerationOptions) => Promise<WAMessage | undefined>;
+    sendText: (jid: string, text: string, options?: MiscMessageGenerationOptions, quoted?: WAMessage | null) => Promise<WAMessage | undefined>;
+    sendImage: (jid: string, image: WAMediaUpload, caption?: string, options?: MiscMessageGenerationOptions, quoted?: WAMessage | null) => Promise<WAMessage | undefined>;
+    sendVideo: (jid: string, video: WAMediaUpload, caption?: string, options?: MiscMessageGenerationOptions, quoted?: WAMessage | null) => Promise<WAMessage | undefined>;
+    sendAudio: (jid: string, audio: WAMediaUpload, options?: MiscMessageGenerationOptions, quoted?: WAMessage | null) => Promise<WAMessage | undefined>;
+    sendDocument: (jid: string, document: WAMediaUpload, fileName?: string, caption?: string, options?: MiscMessageGenerationOptions, quoted?: WAMessage | null) => Promise<WAMessage | undefined>;
+    sendLocation: (jid: string, name: string, degreesLongitude: number, degreesLatitude: number, url?: string, address?: string, options?: MiscMessageGenerationOptions, quoted?: WAMessage | null) => Promise<WAMessage | undefined>;
+    sendPoll: (jid: string, name: string, pollVote?: string[], multiSelect?: boolean, options?: MiscMessageGenerationOptions, quoted?: WAMessage | null) => Promise<WAMessage | undefined>;
+    sendQuiz: (jid: string, name: string, pollVote?: string[], answer?: string, options?: MiscMessageGenerationOptions, quoted?: WAMessage | null) => Promise<WAMessage | undefined>;
+    sendPtv: (jid: string, ptv: WAMediaUpload, options?: MiscMessageGenerationOptions, quoted?: WAMessage | null) => Promise<WAMessage | undefined>;
     sendButton: (jid: string, text: string, buttons: ReplyButton[], options?: MiscMessageGenerationOptions & {
         footer?: string;
     }) => Promise<WAMessage | undefined>;
@@ -120,7 +127,7 @@ declare const makeWASocket: (config: UserFacingSocketConfig) => {
     })[]>;
     updateMemberLabel: (jid: string, memberLabel: string) => Promise<string>;
     updateMediaMessage: (message: WAMessage) => Promise<WAMessage>;
-    sendMessage: (jid: string, content: import("../index.js").AnyMessageContent, options?: MiscMessageGenerationOptions) => Promise<WAMessage | undefined>;
+    sendMessage: (jid: string, content: AnyMessageContent, options?: MiscMessageGenerationOptions) => Promise<WAMessage | undefined>;
     newsletterCreate: (name: string, description?: string) => Promise<import("../index.js").NewsletterMetadata>;
     newsletterUpdate: (jid: string, updates: import("../index.js").NewsletterUpdate) => Promise<unknown>;
     newsletterSubscribers: (jid: string) => Promise<{
@@ -140,6 +147,8 @@ declare const makeWASocket: (config: UserFacingSocketConfig) => {
     subscribeNewsletterUpdates: (jid: string) => Promise<{
         duration: string;
     } | null>;
+    newsletterReactionMode: (jid: string, mode: string) => Promise<void>;
+    newsletterFetchUpdates: (jid: string, count: number, after?: number, since?: number) => Promise<import("./newsletter.js").NewsletterFetchedUpdate[]>;
     newsletterAdminCount: (jid: string) => Promise<number>;
     newsletterChangeOwner: (jid: string, newOwnerJid: string) => Promise<void>;
     newsletterDemote: (jid: string, userJid: string) => Promise<void>;
@@ -176,6 +185,7 @@ declare const makeWASocket: (config: UserFacingSocketConfig) => {
     groupReportMessageToAdmins: (jid: string, messageId: string) => Promise<void>;
     groupMemberShareHistoryMode: (jid: string, mode: "admin_share" | "all_member_share") => Promise<void>;
     groupJoinApprovalMode: (jid: string, mode: "on" | "off") => Promise<void>;
+    groupToggleHistory: (jid: string, enable?: boolean) => Promise<import("../index.js").BinaryNode>;
     groupFetchAllParticipating: () => Promise<{
         [_: string]: import("../index.js").GroupMetadata;
     }>;
@@ -235,6 +245,15 @@ declare const makeWASocket: (config: UserFacingSocketConfig) => {
     updateStatusPrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
     updateReadReceiptsPrivacy: (value: import("../index.js").WAReadReceiptsValue) => Promise<void>;
     updateGroupsAddPrivacy: (value: import("../index.js").WAPrivacyGroupAddValue) => Promise<void>;
+    blockContact: (jid: string) => Promise<void>;
+    unblockContact: (jid: string) => Promise<void>;
+    setCallAddPrivacy: (value: import("../index.js").WAPrivacyCallValue) => Promise<void>;
+    setLastSeenPrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    setOnlinePrivacy: (value: import("../index.js").WAPrivacyOnlineValue) => Promise<void>;
+    setProfilePicturePrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    setStatusPrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    setReadReceiptsPrivacy: (value: import("../index.js").WAReadReceiptsValue) => Promise<void>;
+    setGroupsAddPrivacy: (value: import("../index.js").WAPrivacyGroupAddValue) => Promise<void>;
     updateDefaultDisappearingMode: (duration: number) => Promise<void>;
     getBusinessProfile: (jid: string) => Promise<import("../index.js").WABusinessProfile | void>;
     resyncAppState: (collections: readonly ("critical_unblock_low" | "regular_high" | "regular_low" | "critical_block" | "regular")[], isInitialSync: boolean) => Promise<void>;
@@ -303,8 +322,12 @@ declare const makeWASocket: (config: UserFacingSocketConfig) => {
     executeUSyncQuery: (usyncQuery: import("../index.js").USyncQuery) => Promise<import("../index.js").USyncQueryResult | undefined>;
     onWhatsApp: (...phoneNumber: string[]) => Promise<{
         jid: string;
+        lid: string | undefined;
         exists: boolean;
     }[] | undefined>;
+    toPn: (jid: string) => Promise<string | null>;
+    toLid: (jid: string) => Promise<string | null>;
+    pnFromLIDUSync: (jids: string[]) => Promise<import("../index.js").LIDMapping[] | undefined>;
     fetchAccountReachoutTimelock: () => Promise<import("../index.js").ReachoutTimelockState>;
     fetchNewChatMessageCap: () => Promise<import("../index.js").NewChatMessageCapInfo>;
     fetchIntegrators: () => Promise<import("./interop.js").InteropIntegrator[]>;

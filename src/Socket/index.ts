@@ -1,5 +1,6 @@
 import { DEFAULT_CONNECTION_CONFIG } from '../Defaults'
 import type {
+	AnyMessageContent,
 	MiscMessageGenerationOptions,
 	ReplyButton,
 	SocketStatus,
@@ -64,19 +65,113 @@ const makeWASocket = (config: UserFacingSocketConfig) => {
 		}
 	})
 
-	// Sender helpers sederhana (fitur Zhaher)
+	// Sender helpers sederhana (fitur Zhaher + gaya dnika)
+	const withQuoted = (
+		options: MiscMessageGenerationOptions,
+		quoted?: WAMessage | null
+	): MiscMessageGenerationOptions => (quoted ? { ...options, quoted } : options)
+
 	const sendText = (
 		jid: string,
 		text: string,
-		options: MiscMessageGenerationOptions = {}
-	): Promise<WAMessage | undefined> => sock.sendMessage(jid, { text }, options)
+		options: MiscMessageGenerationOptions = {},
+		quoted: WAMessage | null = null
+	): Promise<WAMessage | undefined> => extendedSock.sendMessage(jid, { text }, withQuoted(options, quoted))
 
 	const sendImage = (
 		jid: string,
 		image: WAMediaUpload,
 		caption = '',
-		options: MiscMessageGenerationOptions = {}
-	): Promise<WAMessage | undefined> => sock.sendMessage(jid, { image, caption }, options)
+		options: MiscMessageGenerationOptions = {},
+		quoted: WAMessage | null = null
+	): Promise<WAMessage | undefined> => extendedSock.sendMessage(jid, { image, caption }, withQuoted(options, quoted))
+
+	const sendVideo = (
+		jid: string,
+		video: WAMediaUpload,
+		caption = '',
+		options: MiscMessageGenerationOptions = {},
+		quoted: WAMessage | null = null
+	): Promise<WAMessage | undefined> => extendedSock.sendMessage(jid, { video, caption }, withQuoted(options, quoted))
+
+	const sendAudio = (
+		jid: string,
+		audio: WAMediaUpload,
+		options: MiscMessageGenerationOptions = {},
+		quoted: WAMessage | null = null
+	): Promise<WAMessage | undefined> => extendedSock.sendMessage(jid, { audio }, withQuoted(options, quoted))
+
+	const sendDocument = (
+		jid: string,
+		document: WAMediaUpload,
+		fileName = '',
+		caption = '',
+		options: MiscMessageGenerationOptions = {},
+		quoted: WAMessage | null = null
+	): Promise<WAMessage | undefined> =>
+		extendedSock.sendMessage(jid, { document, fileName, caption } as AnyMessageContent, withQuoted(options, quoted))
+
+	const sendLocation = (
+		jid: string,
+		name: string,
+		degreesLongitude: number,
+		degreesLatitude: number,
+		url?: string,
+		address?: string,
+		options: MiscMessageGenerationOptions = {},
+		quoted: WAMessage | null = null
+	): Promise<WAMessage | undefined> =>
+		extendedSock.sendMessage(
+			jid,
+			{ location: { degreesLatitude, degreesLongitude, name, url, address } },
+			withQuoted(options, quoted)
+		)
+
+	const sendPoll = (
+		jid: string,
+		name: string,
+		pollVote: string[] = [],
+		multiSelect = false,
+		options: MiscMessageGenerationOptions = {},
+		quoted: WAMessage | null = null
+	): Promise<WAMessage | undefined> => {
+		const selectableCount = multiSelect ? pollVote.length : 1
+		return extendedSock.sendMessage(
+			jid,
+			{ poll: { name, values: pollVote, selectableCount } },
+			withQuoted(options, quoted)
+		)
+	}
+
+	const sendQuiz = (
+		jid: string,
+		name: string,
+		pollVote: string[] = [],
+		answer = '',
+		options: MiscMessageGenerationOptions = {},
+		quoted: WAMessage | null = null
+	): Promise<WAMessage | undefined> =>
+		extendedSock.sendMessage(
+			jid,
+			{
+				poll: {
+					name,
+					values: pollVote,
+					selectableCount: 1,
+					type: 'QUIZ',
+					answer: { optionName: answer }
+				}
+			},
+			withQuoted(options, quoted)
+		)
+
+	const sendPtv = (
+		jid: string,
+		ptv: WAMediaUpload,
+		options: MiscMessageGenerationOptions = {},
+		quoted: WAMessage | null = null
+	): Promise<WAMessage | undefined> =>
+		extendedSock.sendMessage(jid, { video: ptv, ptv: true }, withQuoted(options, quoted))
 
 	const sendButton = (
 		jid: string,
@@ -102,6 +197,13 @@ const makeWASocket = (config: UserFacingSocketConfig) => {
 		...sock,
 		sendText,
 		sendImage,
+		sendVideo,
+		sendAudio,
+		sendDocument,
+		sendLocation,
+		sendPoll,
+		sendQuiz,
+		sendPtv,
 		sendButton,
 		fetchChannelMetadata
 	}

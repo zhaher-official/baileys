@@ -20,10 +20,42 @@ import {
 	isLidUser,
 	isPnUser,
 	jidEncode,
-	jidNormalizedUser
+	jidNormalizedUser,
+	S_WHATSAPP_NET
 } from '../WABinary'
 import { makeChatsSocket } from './chats'
 import { executeWMexQuery } from './mex'
+
+/** Query id MEX untuk mengubah pengaturan "share group history to new members". */
+export const GROUP_TOGGLE_HISTORY_QUERY_ID = '24688994337458819'
+
+export const buildGroupToggleHistoryNode = (jid: string, enable = true): BinaryNode => ({
+	tag: 'iq',
+	attrs: {
+		type: 'get',
+		to: S_WHATSAPP_NET,
+		xmlns: 'w:mex'
+	},
+	content: [
+		{
+			tag: 'query',
+			attrs: {
+				query_id: GROUP_TOGGLE_HISTORY_QUERY_ID
+			},
+			content: Buffer.from(
+				JSON.stringify({
+					variables: {
+						group_id: jid,
+						input: {
+							member_share_group_history_mode: enable ? 'ALL_MEMBER_SHARE' : 'ADMIN_SHARE'
+						}
+					}
+				}),
+				'utf-8'
+			)
+		}
+	]
+})
 
 export const makeGroupsSocket = (config: SocketConfig) => {
 	const sock = makeChatsSocket(config)
@@ -366,6 +398,10 @@ export const makeGroupsSocket = (config: SocketConfig) => {
 			await groupQuery(jid, 'set', [
 				{ tag: 'membership_approval_mode', attrs: {}, content: [{ tag: 'group_join', attrs: { state: mode } }] }
 			])
+		},
+		/** Izinkan/tolak anggota baru melihat riwayat chat grup (MEX w:mex). */
+		groupToggleHistory: async (jid: string, enable = true): Promise<BinaryNode> => {
+			return query(buildGroupToggleHistoryNode(jid, enable))
 		},
 		groupFetchAllParticipating
 	}

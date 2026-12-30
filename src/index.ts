@@ -30,6 +30,15 @@ export { PRIVACY_MEX_IDS } from './Socket/privacy'
 export { PASSKEY_MEX_IDS } from './Socket/passkey'
 export { INTEROP_MEX_QUERY_IDS, INTEGRATOR_BIRDYCHAT, INTEGRATOR_HAIKET } from './Socket/interop'
 export { USERNAME_QUERY_IDS, USERNAME_CHECK_RESULT, USERNAME_SOURCE } from './Socket/username'
+// Fitur dari dnika-family/baileys
+export { wMexQuery } from './Socket/mex'
+export {
+	extractNewsletterMetadata,
+	parseNewsletterUpdates,
+	NEWSLETTER_JOB_MUTATION_QUERY_ID
+} from './Socket/newsletter'
+export type { ExtractedNewsletterMetadata, NewsletterFetchedUpdate } from './Socket/newsletter'
+
 export {
 	ENDPOINTS,
 	WWW_GQL_IDS,

@@ -32,6 +32,10 @@ export declare const delayCancellable: (ms: number) => {
 export declare function promiseTimeout<T>(ms: number | undefined, promise: (resolve: (v: T) => void, reject: (error: any) => void) => void): Promise<T>;
 export declare const generateMessageIDV2: (userId?: string) => string;
 export declare const generateMessageID: () => string;
+/** iOS-style message id: 3A prefix + 19 random hex chars, 21 chars total. */
+export declare const generateIOSMessageID: () => string;
+/** Android-style message id: 21 random hex chars. */
+export declare const generateAndroMessageID: () => string;
 type WaitForUpdate<U> = (check: (update: U) => Promise<boolean | undefined>, timeoutMs?: number) => Promise<void>;
 export declare function bindWaitForEvent<T extends keyof CoreEventMap>(ev: Pick<BaileysEventEmitter<CoreEventMap>, 'on' | 'off'>, event: T): WaitForUpdate<CoreEventMap[T]>;
 export declare function bindWaitForEvent<T extends keyof BaileysEventMap>(ev: BaileysEventEmitter, event: T): WaitForUpdate<BaileysEventMap[T]>;

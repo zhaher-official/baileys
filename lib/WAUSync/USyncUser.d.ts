@@ -6,6 +6,10 @@ export declare class USyncUser {
     usernameKey?: string;
     type?: string;
     personaId?: string;
+    pictureId?: string | null;
+    verifiedNameSerial?: string;
+    businessProfileTag?: string;
+    sidelistDelete?: boolean;
     withId(id: string): this;
     withLid(lid: string): this;
     withPhone(phone: string): this;
@@ -13,4 +17,8 @@ export declare class USyncUser {
     withUsernameKey(usernameKey: string): this;
     withType(type: string): this;
     withPersonaId(personaId: string): this;
+    withPictureId(pictureId: string | null): this;
+    withVerifiedNameSerial(serial: string): this;
+    withBusinessProfileTag(tag: string): this;
+    withSidelistDelete(del?: boolean): this;
 }

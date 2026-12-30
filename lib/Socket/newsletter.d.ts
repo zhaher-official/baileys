@@ -1,6 +1,38 @@
 import { Boom } from '@hapi/boom';
-import type { SocketConfig, WAMediaUpload } from '../Types/index.js';
+import type { NewsletterCreateResponse, SocketConfig, WAMediaUpload } from '../Types/index.js';
 import type { NewsletterMetadata, NewsletterUpdate } from '../Types/index.js';
+import { type BinaryNode } from '../WABinary/index.js';
+/** Query id MEX WAWebNewsletterJobMutation (update metadata/settings channel). */
+export declare const NEWSLETTER_JOB_MUTATION_QUERY_ID = "7150902998257522";
+export type NewsletterFetchedUpdate = {
+    server_id?: string;
+    views: number;
+    reactions: Array<{
+        count: number;
+        code?: string;
+    }>;
+};
+export interface ExtractedNewsletterMetadata {
+    id: string;
+    state?: string;
+    creation_time: number;
+    name: string;
+    nameTime: number;
+    description?: string;
+    descriptionTime?: number;
+    invite?: string;
+    handle?: string | null;
+    picture: string | null;
+    preview: string | null;
+    reaction_codes?: string;
+    subscribers: number;
+    verification?: 'VERIFIED' | 'UNVERIFIED';
+    viewer_metadata?: NewsletterCreateResponse['viewer_metadata'] | null;
+}
+/** Parse `<message_updates><messages>` dari respons fetch updates channel. */
+export declare const parseNewsletterUpdates: (node: BinaryNode) => NewsletterFetchedUpdate[];
+/** Ambil metadata channel dari node IQ result (create atau fetch metadata). */
+export declare const extractNewsletterMetadata: (node: BinaryNode, isCreate?: boolean) => ExtractedNewsletterMetadata;
 export declare const makeNewsletterSocket: (config: SocketConfig) => {
     newsletterCreate: (name: string, description?: string) => Promise<NewsletterMetadata>;
     newsletterUpdate: (jid: string, updates: NewsletterUpdate) => Promise<unknown>;
@@ -21,6 +53,8 @@ export declare const makeNewsletterSocket: (config: SocketConfig) => {
     subscribeNewsletterUpdates: (jid: string) => Promise<{
         duration: string;
     } | null>;
+    newsletterReactionMode: (jid: string, mode: string) => Promise<void>;
+    newsletterFetchUpdates: (jid: string, count: number, after?: number, since?: number) => Promise<NewsletterFetchedUpdate[]>;
     newsletterAdminCount: (jid: string) => Promise<number>;
     newsletterChangeOwner: (jid: string, newOwnerJid: string) => Promise<void>;
     newsletterDemote: (jid: string, userJid: string) => Promise<void>;
@@ -37,7 +71,7 @@ export declare const makeNewsletterSocket: (config: SocketConfig) => {
         jid: string | undefined;
     }[]>;
     groupParticipantsUpdate: (jid: string, participants: string[], action: import("../index.js").ParticipantAction) => Promise<{
-        content: import("../index.js").BinaryNode;
+        content: BinaryNode;
         phoneNumber?: string | undefined;
         status: string;
         jid: string | undefined;
@@ -57,6 +91,7 @@ export declare const makeNewsletterSocket: (config: SocketConfig) => {
     groupReportMessageToAdmins: (jid: string, messageId: string) => Promise<void>;
     groupMemberShareHistoryMode: (jid: string, mode: "admin_share" | "all_member_share") => Promise<void>;
     groupJoinApprovalMode: (jid: string, mode: "on" | "off") => Promise<void>;
+    groupToggleHistory: (jid: string, enable?: boolean) => Promise<BinaryNode>;
     groupFetchAllParticipating: () => Promise<{
         [_: string]: import("../index.js").GroupMetadata;
     }>;
@@ -119,6 +154,15 @@ export declare const makeNewsletterSocket: (config: SocketConfig) => {
     updateStatusPrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
     updateReadReceiptsPrivacy: (value: import("../index.js").WAReadReceiptsValue) => Promise<void>;
     updateGroupsAddPrivacy: (value: import("../index.js").WAPrivacyGroupAddValue) => Promise<void>;
+    blockContact: (jid: string) => Promise<void>;
+    unblockContact: (jid: string) => Promise<void>;
+    setCallAddPrivacy: (value: import("../index.js").WAPrivacyCallValue) => Promise<void>;
+    setLastSeenPrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    setOnlinePrivacy: (value: import("../index.js").WAPrivacyOnlineValue) => Promise<void>;
+    setProfilePicturePrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    setStatusPrivacy: (value: import("../index.js").WAPrivacyValue) => Promise<void>;
+    setReadReceiptsPrivacy: (value: import("../index.js").WAReadReceiptsValue) => Promise<void>;
+    setGroupsAddPrivacy: (value: import("../index.js").WAPrivacyGroupAddValue) => Promise<void>;
     updateDefaultDisappearingMode: (duration: number) => Promise<void>;
     getBusinessProfile: (jid: string) => Promise<import("../index.js").WABusinessProfile | void>;
     resyncAppState: (collections: readonly ("critical_unblock_low" | "regular_high" | "regular_low" | "critical_block" | "regular")[], isInitialSync: boolean) => Promise<void>;
@@ -160,11 +204,11 @@ export declare const makeNewsletterSocket: (config: SocketConfig) => {
     signalRepository: import("../index.js").SignalRepositoryWithLIDStore;
     user: import("../index.js").Contact | undefined;
     generateMessageTag: () => string;
-    query: (node: import("../index.js").BinaryNode, timeoutMs?: number) => Promise<any>;
+    query: (node: BinaryNode, timeoutMs?: number) => Promise<any>;
     waitForMessage: <T>(msgId: string, timeoutMs?: number | undefined) => Promise<T>;
     waitForSocketOpen: () => Promise<void>;
     sendRawMessage: (data: Uint8Array | Buffer) => Promise<void>;
-    sendNode: (frame: import("../index.js").BinaryNode) => Promise<void>;
+    sendNode: (frame: BinaryNode) => Promise<void>;
     logout: (msg?: string) => Promise<void>;
     end: (error: Error | undefined) => Promise<void>;
     connect: () => Promise<void>;
@@ -181,7 +225,7 @@ export declare const makeNewsletterSocket: (config: SocketConfig) => {
     refreshMediaConn: (forceGet?: boolean) => Promise<import("../index.js").MediaConnInfo>;
     getMediaHost: () => string;
     requestPairingCode: (phoneNumber: string, customPairingCode?: string) => Promise<string>;
-    updateServerTimeOffset: ({ attrs }: import("../index.js").BinaryNode) => void;
+    updateServerTimeOffset: ({ attrs }: BinaryNode) => void;
     sendUnifiedSession: () => Promise<void>;
     wamBuffer: import("../index.js").BinaryInfo;
     waitForConnectionUpdate: (check: (update: Partial<import("../index.js").ConnectionState>) => Promise<boolean | undefined>, timeoutMs?: number) => Promise<void>;
@@ -189,8 +233,12 @@ export declare const makeNewsletterSocket: (config: SocketConfig) => {
     executeUSyncQuery: (usyncQuery: import("../index.js").USyncQuery) => Promise<import("../index.js").USyncQueryResult | undefined>;
     onWhatsApp: (...phoneNumber: string[]) => Promise<{
         jid: string;
+        lid: string | undefined;
         exists: boolean;
     }[] | undefined>;
+    toPn: (jid: string) => Promise<string | null>;
+    toLid: (jid: string) => Promise<string | null>;
+    pnFromLIDUSync: (jids: string[]) => Promise<import("../index.js").LIDMapping[] | undefined>;
     fetchAccountReachoutTimelock: () => Promise<import("../index.js").ReachoutTimelockState>;
     fetchNewChatMessageCap: () => Promise<import("../index.js").NewChatMessageCapInfo>;
 };

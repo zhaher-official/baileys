@@ -754,6 +754,15 @@ export const generateWAMessageContent = async (
 			})
 		}
 
+		if (message.poll.type === 'QUIZ') {
+			pollCreationMessage.pollType = proto.Message.PollType.QUIZ
+			const correctOptionName = message.poll.answer?.optionName
+			if (correctOptionName) {
+				const option = pollCreationMessage.options?.find(o => o.optionName === correctOptionName)
+				pollCreationMessage.correctAnswer = option ?? { optionName: correctOptionName }
+			}
+		}
+
 		if (message.poll.toAnnouncementGroup) {
 			// poll v2 is for community announcement groups (single select and multiple)
 			m.pollCreationMessageV2 = pollCreationMessage

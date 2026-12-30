@@ -175,4 +175,13 @@ export declare const decryptMediaRetryData: ({ ciphertext, iv }: {
     iv: Uint8Array;
 }, mediaKey: Uint8Array | string, msgId: string) => proto.MediaRetryNotification;
 export declare const getStatusCodeForMediaRetry: (code: number) => 200 | 412 | 404 | 418;
+/** Build an uncompressed (stored) ZIP archive from named file buffers. */
+export declare const buildZipArchive: (files: Array<{
+    name: string;
+    data: Buffer;
+}>) => Buffer;
+/** Resolve a sticker source (buffer, media payload, or URL) to a Buffer. */
+export declare const resolveStickerBuffer: (item: WAMediaUpload | string, opts?: RequestInit & {
+    maxContentLength?: number;
+}) => Promise<Buffer>;
 export {};

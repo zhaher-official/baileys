@@ -181,6 +181,10 @@ export type PollMessageOptions = {
 	/** 32 byte message secret to encrypt poll selections */
 	messageSecret?: Uint8Array
 	toAnnouncementGroup?: boolean
+	/** `'QUIZ'` makes the poll a quiz; set `answer` to the correct option name */
+	type?: 'POLL' | 'QUIZ'
+	/** Correct answer of a quiz poll */
+	answer?: { optionName?: string }
 }
 
 export type PollAddOptionOptions = {
